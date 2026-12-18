@@ -3,12 +3,16 @@
 %   u = dispX * M / dt with the adopted calibration (A1, piv_cfg).
 %   The delivered data are already processed (Help.txt): background subtraction, multi-pass
 %   interrogation 64 -> 32 px with peak-height validation, median filter, no substitution.
-%   On top of that ONE published test is applied: the universal outlier detection of
-%   Westerweel & Scarano (2005, Exp. Fluids 39:1096-1100), normalised median test on the 3x3
-%   neighbourhood, threshold 2, eps = 0.1 px, applied where at least 3 of the 8 neighbours are
-%   valid. Removed vectors are not replaced.
-%   Without it, peak Reynolds stresses are up to ~19 % higher while the mean field and L_r are
-%   unchanged (check of 18 Dec 2026, compare_filters.m).
+%   On top of that, two tests (removed vectors are not replaced):
+%   (1) physical range limit |disp| > 8 px (a quarter of the 32 px window): 8 px = 0.23 m/s
+%       = 4.2 u_b, far above any velocity in this wake, so such vectors are wrong correlation
+%       peaks. Flags only 0.002 % of the vectors, but without it single grid points show
+%       spikes of up to +15 % in <u'u'> (x/D = 1.5);
+%   (2) universal outlier detection of Westerweel & Scarano (2005, Exp. Fluids 39:1096-1100):
+%       normalised median test on the 3x3 neighbourhood, threshold 2, eps = 0.1 px, applied
+%       where at least 3 of the 8 neighbours are valid.
+%   Mean field, L_r and the 99th percentiles of the stresses change by <= 2 % between no extra
+%   test and these two (check of 18 Dec 2026, compare_filters2.m).
 %   Statistics only where at least 50 % of the samples are valid (our choice).
 %   Coordinates: x/D, y/D with the origin at the cylinder centre. Rows of all fields run
 %   from top to bottom (y decreasing), as in the dataset; figures flip them.
@@ -35,7 +39,11 @@ fprintf('NaN-core centroid: x/D=%.3f y/D=%.3f (should be ~0)\n', mean(X(m)), mea
 % ---- masks ----
 R = hypot(X,Y);
 mask_cyl = R <= 0.5 + 0.5*16*mag/D;                       % cylinder + half vector spacing
-% ---- outlier detection: universal outlier detection (Westerweel & Scarano 2005), 3x3, thr 2, eps 0.1 px ----
+% ---- (1) physical range limit: |disp| > 8 px ----
+bad = hypot(dx,dy) > 8;
+nb1 = nnz(bad & ~nan0);
+dx(bad)=NaN; dy(bad)=NaN;
+% ---- (2) universal outlier detection (Westerweel & Scarano 2005), 3x3, thr 2, eps 0.1 px ----
 thr = 2; ep = 0.1; nb2 = 0;
 for k = 1:nt
   for comp = 1:2
@@ -54,8 +62,8 @@ for k = 1:nt
 end
 dx(repmat(mask_cyl,1,1,nt)) = NaN; dy(repmat(mask_cyl,1,1,nt)) = NaN;
 valid = ~isnan(dx);
-fprintf('Vectors: %d total, NaN from processing %.1f%%, removed by UOD %.2f%%, final valid %.1f%%\n', ...
-   numel(dx), 100*mean(nan0(:)), 100*nb2/numel(dx), 100*mean(valid(:)));
+fprintf('Vectors: %d total, NaN from processing %.1f%%, removed by |disp|>8px %.3f%%, by UOD %.2f%%, final valid %.1f%%\n', ...
+   numel(dx), 100*mean(nan0(:)), 100*nb1/numel(dx), 100*nb2/numel(dx), 100*mean(valid(:)));
 % ---- velocities ----
 u = dx*mag/dt; v = dy*mag/dt;       % m/s
 vf = mean(valid,3);                  % valid fraction per point
@@ -84,6 +92,6 @@ hx = abs(X(1,2)-X(1,1))*D; hy = abs(Y(2,1)-Y(1,1))*D; sy = sign(Y(2,1)-Y(1,1));
 Wz = dVdx - dUdy;                                  % 1/s
 k2 = 0.5*(uu+vv);                                  % TKE, measured in-plane part (w' is not measured)
 save([res 'B_stats.mat'],'X','Y','U','V','uu','vv','uv','Wz','k2','vf','stat_ok','mask_cyl', ...
-     'Uinf','Utop','ReD','D','mag','dt','nu','rho','hx','hy','sy','nb2','nan0','-v7.3');
+     'Uinf','Utop','ReD','D','mag','dt','nu','rho','hx','hy','sy','nb1','nb2','nan0','-v7.3');
 save([res 'B_velocity.mat'],'X','Y','u','v','D','mag','dt','Uinf','-v7.3');
 fprintf('B1 saved. nt=%d grid=%dx%d hx=%.2f mm\n', nt, ny, nx, hx*1e3);
