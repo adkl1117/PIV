@@ -88,8 +88,8 @@ save([out 'A_timing.mat'],'spec','fa','fsh_exp','ac','dphi','dphi_use','T');
 %% F13: spectra and autocorrelation
 f = figure('Position',[0 0 1500 520]); tiledlayout(1,3,'TileSpacing','compact','Padding','compact');
 sp = spec; nexttile; hold on
-for i=1:4, semilogy(sp.f,sp.Pv(:,i)/U0^2,'-','Color',C{i},'LineWidth',1.5); end
-set(gca,'YScale','log'); xlabel('f / f_s  [cycles per sample]'); ylabel('PSD of v / U_0^2'); grid on; set(gca,'GridColor',[0.88 0.88 0.86],'GridAlpha',1);
+for i=1:4, semilogy(sp.f,sp.Pv(:,i)/ub^2,'-','Color',C{i},'LineWidth',1.5); end
+set(gca,'YScale','log'); xlabel('f / f_s  [cycles per sample]'); ylabel('PSD of v / u_b^2'); grid on; set(gca,'GridColor',[0.88 0.88 0.86],'GridAlpha',1);
 legend(arrayfun(@(i) sprintf('(%.2f, %.2f)',sp.xy(i,1),sp.xy(i,2)),1:4,'UniformOutput',false),'Box','off','Location','southwest');
 title('Spectra of v on the centreline (x/D, y/D)'); xlim([0 0.5]);
 nexttile; hold on; semilogy(sp.f,sp.Pa1,'-','Color',C{1},'LineWidth',1.5); semilogy(sp.f,sp.Pa3,'-','Color',C{2},'LineWidth',1.5); set(gca,'YScale','log');

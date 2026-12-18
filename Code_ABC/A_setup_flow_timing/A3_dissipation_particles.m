@@ -200,10 +200,10 @@ semilogx(r/eta, -W.S3ux, 'b-','LineWidth',1.5); semilogx(ry/eta, -W.S3vy, 'b--',
 semilogx(r/eta, W.Fux/10, 'm-','LineWidth',1.5); yline(0.4,'b:','-S_3 \approx 0.4');
 ylabel('-S_3 (blue),  F/10 (magenta)'); ylim([-0.1 1]); set(gca,'XScale','log');
 xlabel('r / \eta'); title('(e) Isotropy ratio, -skewness and flatness of \deltau_L');
-nexttile; Xm = R.X; Ym = R.Y; em = R.epsMap*D/U0^3;
-pcolor(Xm,Ym,em); shading flat; axis equal tight; colormap(gca, parula); cb = colorbar; cb.Label.String = '\epsilon D / U_0^3  (from D_{LL}(2h), stochastic part)';
-caxis([0 0.08]); hold on; th = linspace(0,2*pi,200); fill(0.5*cos(th),0.5*sin(th),[0.25 0.25 0.25]);
-xlabel('x/D'); ylabel('y/D'); title(sprintf('(f) Local dissipation (worksheet: u_b^3/D = %.2f U_0^3/D)', epsR*D/U0^3));
+nexttile; Xm = R.X; Ym = R.Y; em = R.epsMap*D/ub^3;
+pcolor(Xm,Ym,em); shading flat; axis equal tight; colormap(gca, parula); cb = colorbar; cb.Label.String = '\epsilon D / u_b^3  (from D_{LL}(2h), stochastic part)';
+caxis([0 0.13]); hold on; th = linspace(0,2*pi,200); fill(0.5*cos(th),0.5*sin(th),[0.25 0.25 0.25]);
+xlabel('x/D'); ylabel('y/D'); title(sprintf('(f) Local dissipation; the worksheet value u_b^3/D is \\epsilon D/u_b^3 = %.0f', epsR*D/ub^3));
 exportgraphics(f,[out 'R01_kolmogorov_spectra.png'],'Resolution',140); close(f);
 band = kx*eta > 0.01 & kx*eta < 0.1;
 fprintf('local slope E11 in k*eta 0.01-0.1: min %.2f max %.2f mean %.2f; E22: mean %.2f\n', min(ls(band)), max(ls(band)), mean(ls(band)), mean(ls22(band)));
@@ -211,7 +211,7 @@ cmp = (kx*eta).^(5/3).*E11m/Ek; fprintf('max compensated E11 = %.2f at k*eta = %
 fprintf('bulk spectrum high-k floor: E11(kmax)=%.2e vs noise 0.1px %.2e, 0.05px %.2e\n', Bk.E11f(end), nfl(0.1), nfl(0.05));
 fprintf('wake E11(kmax)=%.2e ; ratio wake/noise(0.1px) = %.1f\n', E11m(end), E11m(end)/nfl(0.1));
 fprintf('worksheet eps -> eta=%.0f um; with fitted eps eta=%.0f um; v_K=%.1f mm/s vs noise 0.1px=%.1f mm/s\n', etaR*1e6, eta*1e6, vK*1e3, 0.1*pxv*1e3);
-em2 = R.epsMap; fprintf('local eps map: median %.2e, 95th pct %.2e, max %.2e m^2/s^3 (eps D/U0^3 median %.3f, max %.3f)\n', median(em2(:),'omitnan'), prctile(em2(:),95), max(em2(:)), median(em(:),'omitnan'), max(em(:)));
+em2 = R.epsMap; fprintf('local eps map: median %.2e, 95th pct %.2e, max %.2e m^2/s^3 (eps D/u_b^3 median %.3f, max %.3f)\n', median(em2(:),'omitnan'), prctile(em2(:),95), max(em2(:)), median(em(:),'omitnan'), max(em(:)));
 
 %% 3. particle table (worksheet "Particles"): Stokes number for the worksheet and the data-based eps
 mu = c.rho*nu; tau_p = c.rho_p*c.dp^2/(18*mu); ws = (c.rho_p-c.rho)*c.g*c.dp^2/(18*mu);

@@ -58,8 +58,8 @@ Cylinder diameter D = 32.15 mm; adopted calibration D = 376.9 px → 0.0853 mm/p
 
 ## 3. 各模块的功能与使用 · Modules: what they do and how to use them
 
-坐标原点在圆柱中心，x 顺流、y 向上，长度用 D 归一化。图中的速度目前用 U0 归一化，见第 6 节。
-Origin at the cylinder centre, x downstream, y up, lengths in D. Velocities in the figures are currently normalised with U0; see section 6.
+坐标原点在圆柱中心，x 顺流、y 向上。按工作表要求，长度用 D、速度用 u_b、雷诺应力和 TKE 用 u_b² 归一化。只有与文献对比的图（L01–L03 和 N03 的 (d) 图）沿用文献的来流速度 U0，因为文献数据就是按 U0 归一化的；这些图的标题里写明了这一点。另有几个例外：F17 是流量推算，保留 m/s；F18 比较几种参考速度下的 St；诊断图 fig_s12 的场平均速度用 m/s；R01 的谱和结构函数按 Kolmogorov 尺度（η、ε）归一化。U0 = 1.183 u_b。
+Origin at the cylinder centre, x downstream, y up. As the worksheet asks, lengths are normalised with D, velocities with u_b, and Reynolds stresses and TKE with u_b². Only the literature comparisons (L01–L03 and panel (d) of N03) keep the approach velocity U0, because the reference data are scaled with it; their titles say so. Further exceptions: F17 constructs the discharge and stays in m/s; F18 compares St for several reference velocities; the diagnostic fig_s12 shows the field-mean velocity in m/s; R01 scales its spectra and structure functions with the Kolmogorov scales (η, ε). U0 = 1.183 u_b.
 
 ### 成员 A · Member A — `A_setup_flow_timing/`
 
@@ -112,7 +112,7 @@ flowchart LR
   CFG["common/piv_cfg.m<br/>adopted calibration 采用的标定"] --> B1
   A1["A1 calibration<br/>标定"] -. checks 核对 .-> CFG
   B1["B1 vectors and statistics<br/>矢量与统计"] -->|B_stats, B_velocity| A2 & B2 & C1
-  A2["A2 inflow, Q, u_b<br/>来流与流量"] -->|"A_inflow: U0, u_b, bprof"| B2 & C2 & C3 & A3 & A4 & A5 & B3 & B4
+  A2["A2 inflow, Q, u_b<br/>来流与流量"] -->|"A_inflow: U0, u_b, bprof"| B2 & C2 & C3 & C4 & A3 & A4 & A5 & B3 & B4
   B2["B2 mean field<br/>时均场"] -->|B_mean| B3 & B4
   C1["C1 POD and phase<br/>POD 与相位"] -->|"C_pod: phi, amp, a, phase averages"| C2 & C3 & A3 & A4 & A5 & B3 & C4
   C3["C3 wake dynamics<br/>尾迹动力学"] -->|"C_literature: vortex tracks, wavelengths"| A4 & A5 & C4
@@ -121,7 +121,7 @@ flowchart LR
 | 交接文件 · Hand-off file | 产生 · From | 使用 · Used by | 关键内容 · Key content |
 |---|---|---|---|
 | `B/B_stats.mat`, `B/B_velocity.mat` | B1 | 所有后续步骤 · all later steps | 网格、时均、应力、有效率；全部 4069 个速度场 · grid, means, stresses, valid fraction; all 4069 velocity fields |
-| `A/A_inflow.mat` | A2 | B2–B4, C2, C3, A3–A5 | U0、u_b、Q、Re、来流剖面 · U0, u_b, Q, Re, approach-flow profile |
+| `A/A_inflow.mat` | A2 | B2–B4, C2–C4, A3–A5 | U0、u_b、Q、Re、来流剖面 · U0, u_b, Q, Re, approach-flow profile |
 | `B/B_mean.mat` | B2 | B3, B4 | L_r、中心线、收敛数据 · L_r, centreline, convergence data |
 | `C/C_pod.mat` | C1 | C2–C4, A3–A5, B3 | POD 系数、相位 φ、振幅、相位平均场 · POD coefficients, phase, amplitude, phase averages |
 | `C/C_literature.mat` | C3 | A4, A5, C4 | 涡轨迹、波长、三重分解 · vortex tracks, wavelengths, triple decomposition |
@@ -157,7 +157,7 @@ flowchart LR
 
 ## 6. 已知限制 · Known limitations
 
-- **归一化 · Normalisation**：图目前用 U0 归一化，工作表要求 u_b。改用 u_b 时速度乘 1.183，应力和 TKE 乘 1.40（见 B3 开头注释）。 Figures use U0; the worksheet asks for u_b. Multiply velocities by 1.183 and stresses/TKE by 1.40, see the header of B3.
+- **参考速度 · Reference velocity**：u_b 来自 A2 的流量反推（95 % 区间约 ±5 %），它的不确定度会传到所有以 u_b 或其幂归一化的量（长度 x/D 不受影响）。文献对比图用 U0，其中按速度归一化的数值不能与其他图直接比较（U0 = 1.183 u_b）。 u_b comes from the discharge estimate in A2 (95 % range about ±5 %), and its uncertainty carries over to every quantity normalised with u_b or its powers (lengths x/D are not affected). The literature figures use U0, so their velocity-normalised values are not directly comparable with the other figures (U0 = 1.183 u_b).
 - **采样率 · Frame rate**：f_s（帧对之间的采样率）未核实；导师说过记录可能分几段、中间有中断。中断会影响跨段的相位步长、频谱和自相关，不影响时均、rms 等系综统计。帧对内的 Δt = 3000 µs 是确定的。 f_s (the rate between pairs) is unverified; the record may consist of several runs with breaks. Breaks affect the phase steps across them, the spectra and the autocorrelations, not ensemble statistics such as means and rms. The pulse separation Δt = 3000 µs within a pair is known.
 - **Peak locking**：位移 PDF 在整像素处有尖峰，rms 有偏差，均值基本不受影响。 Displacement PDFs peak at integer pixels; rms values are biased, means hardly.
 - **缺失矢量 · Dropout**：有效率随相位变化：上剪切层测点（x/D ≈ 1.0–1.5）0.52–0.66，下剪切层测点 0.58–0.72，中心线 x/D ≈ 2 处 0.62–0.73。相位平均和 rms 可能偏低。 The valid fraction varies with phase: 0.52–0.66 at the upper shear-layer points (x/D ≈ 1.0–1.5), 0.58–0.72 at the lower one, 0.62–0.73 on the axis at x/D ≈ 2. Phase averages and rms may be biased low.
@@ -169,3 +169,4 @@ flowchart LR
 - 由原流程 `src/` 的 s1–s12 及两份审稿复核脚本按分工重排。重排后（未做下面的修正前）全部数组与原结果逐元素相同。 Reorganised from the original scripts s1–s12 and two review scripts. Right after the reorganisation, before the fixes below, every array matched the original results exactly.
 - 重排时的改动 · Changes made while reorganising：F02/F07 的 L_r 标签改为从后缘量（1.39 D，原为从中心的 1.89 D）；R01 的工作表 ε 改用 u_b³/D = 4.95e-3（原为旧槽宽的 6.68e-3）；u_b 和 frac 改为读取，不再写死；U_c/U0 = 0.36（原 0.38 是按 0.5 Hz 算的旧值）。 L_r labels in F02/F07 now from the rear surface; worksheet ε in R01 now 4.95e-3; u_b and frac read instead of typed; U_c/U0 = 0.36 (the old 0.38 used 0.5 Hz).
 - 两轮外部代码审核后的修正 · Fixes after two rounds of external code review：A5 的步长比例只统计有效步长（79.3 % / 3.6 %，原为 60.3 % / 2.7 %）；A4 统一取 f = 0.478 Hz（周期 2.09 s、1945 个周期、F18 标线），F18 的坐标随 f_s 缩放；F02 标题的 Re 改用 u_b（1900，原为按 U0 的 2248）；F05 改画实测平面 TKE；L02/L03 标明 L&S 不是等 x′/L_r；B4 标明固定门槛；注释更正。 A5 step fractions over valid steps only; A4 uses f = 0.478 Hz throughout and F18 scales with f_s; F02 Re based on u_b; F05 shows the measured in-plane TKE; L02/L03 state that L&S is not at equal x′/L_r; B4 labels the fixed gate; comment fixes.
+- 按工作表改归一化 · Normalisation as the worksheet asks：以下自有结果图（F02–F09、F12/F12b、F13、F14、F15、V01、V02、N01、N02、N05、N06、N07、R01）改为速度 / u_b、应力和 TKE / u_b²、生成项 / (u_b³/D)，色标范围近似按相同比例调整，部分区域仍会饱和（与改动前类似）；文献对比图保持 U0，F17（流量推算）保留 m/s，F18 本身比较多种参考速度下的 St。由此变化的数值：涡核对流速度 U_c/u_b = 0.43（U_c/U0 = 0.36），来流剪切参数 β = 0.280（按 U0 为 0.237）。 The figures of our own results listed above now use velocities / u_b, stresses and TKE / u_b², production / (u_b³/D), with colour limits scaled approximately by the same factors (some regions still saturate, as before); literature figures keep U0, F17 (discharge construction) stays in m/s, and F18 compares St for several reference velocities by design. Numbers that change: vortex convection speed U_c/u_b = 0.43 (U_c/U0 = 0.36), approach-flow shear β = 0.280 (0.237 with U0).
