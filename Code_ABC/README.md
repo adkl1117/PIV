@@ -81,7 +81,7 @@ The numbers for the two parameter tables come from the console output of A2 and 
 
 | 脚本 · Script | 功能 · What it does | 输出 · Writes |
 |---|---|---|
-| B1_process_vectors | 位移转速度 u = dispX·M/Δt；三级坏矢量剔除（>8 px、6 倍稳健标准差、Westerweel–Scarano 通用异常检测），不替补；有效率 ≥ 50 % 处计算时均、雷诺应力、涡量、平面 TKE。Displacement to velocity; three-stage outlier removal without replacement; statistics where ≥ 50 % of samples are valid. | **`B_stats.mat`**, **`B_velocity.mat`** |
+| B1_process_vectors | 位移转速度 u = dispX·M/Δt；在软件处理（Help.txt）之上只做 Westerweel–Scarano 通用异常检测（3×3、阈值 2、ε = 0.1 px），不替补；有效率 ≥ 50 % 处计算时均、雷诺应力、涡量、平面 TKE。Displacement to velocity; on top of the delivered processing (Help.txt) only the universal outlier detection of Westerweel & Scarano 2005 (3×3, threshold 2, ε = 0.1 px), no replacement; statistics where ≥ 50 % of samples are valid. | **`B_stats.mat`**, **`B_velocity.mat`** |
 | B2_mean_field | 中心线速度与 rms、回流区长度 L_r、收敛与 PDF（按 u_b）。Centreline velocity and rms, recirculation length, convergence and PDFs (in units of u_b). | `B_mean.mat` |
 | B3_figures | F01 有效率，F02 流线，F03 U/V，F04 涡量，F05 雷诺应力与实测平面 TKE，F07 中心线，F08 剖面，F09 四个原始瞬时场（不插值），F14 收敛与 PDF（peak locking）。Figures F01–F05, F07–F09, F14. | figures |
 
