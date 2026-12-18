@@ -1,32 +1,29 @@
-% B3  Figures of the processing and of the time-averaged field
-%     Member B, report chapters 3-4 (worksheet: vector, contour and line plots of the mean field,
-%     Reynolds stresses (rms) and TKE).
+% B3  Figures of Part B (data evaluation, mean field, Reynolds stresses, TKE)
+%     Member B, report chapters 3-4.
 %   F01 raw image + valid fraction, F02 mean |U| + streamlines, F03 mean U and V, F04 mean vorticity,
-%   F05 Reynolds stresses + TKE, F06 production + skewness, F07 centreline, F08 profiles,
-%   F09 instantaneous snapshots, F14 convergence + PDFs (peak locking),
-%   V01 statistics threshold vf >= 0.5 vs 0.4.
+%   F05 Reynolds stresses + in-plane TKE, F07 centreline, F08 profiles,
+%   F09 four raw instantaneous fields (no gap filling), F14 convergence + PDFs (peak locking).
 %   Normalisation as the worksheet asks: lengths / D, velocities / u_b (bulk velocity from A2),
-%   Reynolds stresses and TKE / u_b^2 (production / (u_b^3/D)). U0 = 1.183 u_b is printed for reference.
-% Reads   B/B_stats.mat, B/B_mean.mat, B/B_velocity.mat, A/A_inflow.mat (U0, nd), C/C_pod.mat (phase)
-% Writes  B/F01...F09, F14, V01 (.png), B/B_snapshots.mat
+%   Reynolds stresses and TKE / u_b^2. U0 = 1.183 u_b is printed for reference.
+%   F06 (production, skewness) and V01 (threshold 0.5 vs 0.4) are in archive/B/B3x_extra_figures.m.
+% Reads   B/B_stats.mat, B/B_mean.mat, B/B_velocity.mat, A/A_inflow.mat (U0, u_b, nd2)
+% Writes  B/F01...F05, F07...F09, F14 (.png)
 clear; close all;
 addpath(fullfile(fileparts(mfilename('fullpath')),'..','common'));
 c = piv_cfg(); fig = c.B; root = c.data;
 S = load([c.B 'B_stats.mat']); A = load([c.B 'B_mean.mat']);
-I = load([c.A 'A_inflow.mat'],'U0','ub','nd2'); P = load([c.C 'C_pod.mat'],'phi','amp');
+I = load([c.A 'A_inflow.mat'],'U0','ub','nd2');
 load([c.B 'B_velocity.mat'],'u','v'); nt = size(u,3);
 Uref = I.ub; D = S.D;                 % worksheet: velocities / u_b, stresses / u_b^2, lengths / D
 fprintf('normalisation: U0 = %.4f m/s; u_b = %.4f m/s; U0/u_b = %.3f\n', I.U0, I.ub, I.U0/I.ub);
-% four instantaneous fields at four shedding phases (strongest 400 shedding samples)
-[~,ordA] = sort(P.amp,'descend'); cand = ordA(1:400); snaps = zeros(4,1);
-for q=1:4, target = -pi + (q-1)*pi/2; [~,j] = min(abs(angle(exp(1i*(P.phi(cand)-target))))); snaps(q) = cand(j); end
+% four raw instantaneous fields, evenly spaced through the record (no selection, no gap filling)
+snaps = round(linspace(1, nt, 5)); snaps = snaps(1:4);
 snap_u = u(:,:,snaps); snap_v = v(:,:,snaps);
-save([c.B 'B_snapshots.mat'],'snaps','snap_u','snap_v');
 % ---- flip to Y increasing (meshgrid form) ----
 fl = @(F) flipud(F);
 X = fl(S.X); Y = fl(S.Y);
 U = fl(S.U)/Uref; V = fl(S.V)/Uref; uu = fl(S.uu)/Uref^2; vv = fl(S.vv)/Uref^2; uv = fl(S.uv)/Uref^2;
-W = fl(S.Wz)*D/Uref; k2 = fl(S.k2)/Uref^2; Pr = fl(S.Prod)*D/Uref^3; Su = fl(S.Su); Sv = fl(S.Sv); vf = fl(S.vf);
+W = fl(S.Wz)*D/Uref; k2 = fl(S.k2)/Uref^2; vf = fl(S.vf);
 ok = fl(S.stat_ok);
 xl = [min(X(:)) max(X(:))]; yl = [min(Y(:)) max(Y(:))];
 st = piv_style(); C = st.C; ink = st.ink; ink2 = st.ink2; nodata = st.nodata; seq = st.seq; div = st.div; th = st.th; cyl = st.cyl;
@@ -81,8 +78,7 @@ exportgraphics(f,[fig 'F04_mean_vorticity.png'],'Resolution',140); close(f);
 
 %% F05: Reynolds stresses and TKE
 f = figure('Position',[0 0 1500 1050]); tiledlayout(2,2,'TileSpacing','compact','Padding','compact');
-% TKE: the measured in-plane part k_2D = 1/2(u'^2+v'^2). A 3D estimate (w'^2 = (u'^2+v'^2)/2, i.e.
-% k_3D = 3/2 k_2D) is in B_stats.k3; quote it only with that assumption.
+% TKE: only the measured in-plane part k_2D = 1/2(u'^2+v'^2); w' is not measured by planar PIV.
 flds = {uu, vv, uv, k2}; cls = {[0 0.55],[0 0.85],[-0.2 0.2],[0 0.55]}; cms = {seq,seq,div,seq};
 lbl = {'\langle u''u''\rangle / u_b^2','\langle v''v''\rangle / u_b^2','\langle u''v''\rangle / u_b^2','k_{2D} / u_b^2,  k_{2D} = 1/2(\langle u''^2\rangle+\langle v''^2\rangle)'};
 ttl = {'Streamwise normal stress','Transverse normal stress','Reynolds shear stress','Turbulent kinetic energy, measured in-plane part'};
@@ -92,16 +88,6 @@ for q=1:4
   xlabel('x/D'); ylabel('y/D'); title(ttl{q});
 end
 exportgraphics(f,[fig 'F05_reynolds_stresses.png'],'Resolution',140); close(f);
-
-%% F06: production + skewness
-f = figure('Position',[0 0 1500 520]); tiledlayout(1,3,'TileSpacing','compact','Padding','compact');
-nexttile; set(gca,'Color',nodata); hold on; F=Pr; F(~ok)=NaN; pcolor(X,Y,F); shading interp; colormap(gca,div); caxis([-2 2]);
-cb=colorbar; cb.Label.String='P_k D / u_b^3'; cyl(); axis image; xlim(xl); ylim(yl); xlabel('x/D'); ylabel('y/D'); title('TKE production (in-plane terms)');
-nexttile; set(gca,'Color',nodata); hold on; F=Su; F(~ok)=NaN; pcolor(X,Y,F); shading interp; colormap(gca,div); caxis([-1.5 1.5]);
-cb=colorbar; cb.Label.String='S_u'; cyl(); axis image; xlim(xl); ylim(yl); xlabel('x/D'); title('Skewness of u''');
-nexttile; set(gca,'Color',nodata); hold on; F=Sv; F(~ok)=NaN; pcolor(X,Y,F); shading interp; colormap(gca,div); caxis([-1.5 1.5]);
-cb=colorbar; cb.Label.String='S_v'; cyl(); axis image; xlim(xl); ylim(yl); xlabel('x/D'); title('Skewness of v''');
-exportgraphics(f,[fig 'F06_production_skewness.png'],'Resolution',140); close(f);
 
 %% F07: centreline
 xv = S.X(1,:); f = figure('Position',[0 0 1100 520]); hold on
@@ -129,20 +115,17 @@ end
 lg = legend(hp, arrayfun(@(s) sprintf('x/D = %.2f',xv(find(abs(xv-s)==min(abs(xv-s)),1))),stx,'UniformOutput',false), 'Box','off'); lg.Layout.Tile='east';
 exportgraphics(f,[fig 'F08_profiles.png'],'Resolution',140); close(f);
 
-%% F09: instantaneous snapshots
+%% F09: instantaneous snapshots (raw vectors; gaps stay empty)
 f = figure('Position',[0 0 1500 1050]); tiledlayout(2,2,'TileSpacing','compact','Padding','compact');
 for q=1:4
-  us = fl(snap_u(:,:,q))/Uref; vs = fl(snap_v(:,:,q))/Uref; holes = isnan(us);
-  m = ok; uf = us; vfl = vs; uf(~m)=0; vfl(~m)=0;
-  uf = regionfill(uf, holes & m); vfl = regionfill(vfl, holes & m);
-  uf(~m)=NaN; vfl(~m)=NaN;
-  [dvx,~] = gradient(vfl, X(1,2)-X(1,1), Y(2,1)-Y(1,1)); [~,duy] = gradient(uf, X(1,2)-X(1,1), Y(2,1)-Y(1,1));
-  w = dvx-duy; w(~m)=NaN;
-  nexttile; set(gca,'Color',nodata); hold on; pcolor(X,Y,w); shading interp; colormap(gca,div); caxis([-14 14]);
+  us = fl(snap_u(:,:,q))/Uref; vs = fl(snap_v(:,:,q))/Uref; us(~ok)=NaN; vs(~ok)=NaN;
+  [dvx,~] = gradient(vs, X(1,2)-X(1,1), Y(2,1)-Y(1,1)); [~,duy] = gradient(us, X(1,2)-X(1,1), Y(2,1)-Y(1,1));
+  w = dvx-duy;                                   % NaN wherever a neighbour vector is missing
+  nexttile; set(gca,'Color',nodata); hold on; pcolor(X,Y,w); shading flat; colormap(gca,div); caxis([-14 14]);
   cb=colorbar; cb.Label.String='\omega_z D / u_b'; s=2;
-  quiver(X(1:s:end,1:s:end),Y(1:s:end,1:s:end),uf(1:s:end,1:s:end),vfl(1:s:end,1:s:end),1.2,'Color',[ink 0.75],'LineWidth',0.5);
+  quiver(X(1:s:end,1:s:end),Y(1:s:end,1:s:end),us(1:s:end,1:s:end),vs(1:s:end,1:s:end),1.2,'Color',[ink 0.75],'LineWidth',0.5);
   cyl(); axis image; xlim(xl); ylim(yl); xlabel('x/D'); ylabel('y/D');
-  title(sprintf('Snapshot #%d  (POD phase %.0f°; one of the 400 strongest-shedding fields, gaps interpolated)', snaps(q), P.phi(snaps(q))*180/pi),'FontSize',9);
+  title(sprintf('Instantaneous field #%d of %d (raw vectors, gray = no valid vector)', snaps(q), nt),'FontSize',9);
 end
 exportgraphics(f,[fig 'F09_instantaneous.png'],'Resolution',140); close(f);
 
@@ -161,27 +144,4 @@ histogram(g2/Uref,60,'Normalization','pdf','FaceColor',C{2},'EdgeColor','w','Fac
 xlabel('velocity / u_b'); legend({'u','v'},'Box','off'); title(sprintf('PDF on the centreline (%.2f, %.2f)',cv.pt_cl));
 exportgraphics(f,[fig 'F14_pdf_convergence.png'],'Resolution',140); close(f);
 
-%% V01: statistics threshold vf >= 0.5 (used) vs vf >= 0.4 (relaxed), from s11
-thr = 0.4; mc = fl(S.mask_cyl);
-u = flip(u,1)/Uref; v = flip(v,1)/Uref;
-ok5 = vf >= 0.5 & ~mc; ok4 = vf >= thr & ~mc; gained = ok4 & ~ok5;
-fprintf('points kept: vf>=0.5 %d, vf>=%.1f %d (+%d)\n', nnz(ok5), thr, nnz(ok4), nnz(gained));
-Umv = mean(u,3,'omitnan'); Vmv = mean(v,3,'omitnan'); clear u v
-org = st.hex('#eb6834');
-f = figure('Position',[0 0 1700 640]); tiledlayout(1,2,'TileSpacing','compact','Padding','compact');
-oks = {ok5, ok4}; ttl = {'vf \geq 0.5 (current report)', sprintf('vf \\geq %.1f (relaxed)', thr)};
-for q = 1:2
-  ax = nexttile; set(ax,'Color',nodata); hold on
-  M = hypot(Umv,Vmv); M(~oks{q}) = NaN; pcolor(X,Y,M); shading interp; colormap(ax,seq); caxis([0 2]);
-  U2 = Umv; V2 = Vmv; U2(~oks{q}|isnan(U2)) = 0; V2(~oks{q}|isnan(V2)) = 0;
-  hs = streamslice(X,Y,U2,V2,2.2); set(hs,'Color',[ink 0.75],'LineWidth',0.6);
-  Uz = Umv; Uz(~oks{q}) = NaN; contour(X,Y,Uz,[0 0],'--','Color',org,'LineWidth',1.4);
-  if q == 2, contour(X,Y,double(gained),[0.5 0.5],'-','Color',[0.55 0.2 0.7],'LineWidth',1.1); end
-  cyl(); axis image; xlim(xl); ylim(yl); xlabel('x/D'); ylabel('y/D');
-  title(['Time-averaged |U|/u_b and streamlines, ' ttl{q}]);
-end
-cb = colorbar; cb.Layout.Tile = 'east'; cb.Label.String = '|\langle U\rangle| / u_b';
-text(xl(1)+0.1, yl(2)-0.07, sprintf('purple outline: %d grid points added by vf \\geq %.1f (rms there likely biased low)', nnz(gained), thr), ...
-     'Color','w','FontSize',9.5,'FontWeight','bold');
-exportgraphics(f,[fig 'V01_mean_vf04_vs_vf05.png'],'Resolution',130); close(f);
 disp('B3 figures done');

@@ -43,8 +43,7 @@ Code_ABC/
 ├── B_processing_mean_turbulence/  成员 B · member B
 │   ├── B1_process_vectors.m
 │   ├── B2_mean_field.m
-│   ├── B3_figures.m
-│   └── B4_lr_convergence.m
+│   └── B3_figures.m
 └── C_wake_dynamics_literature/    成员 C · member C
     ├── C1_pod_phase.m
     ├── C2_pod_phase_figures.m
@@ -82,10 +81,9 @@ The numbers for the two parameter tables come from the console output of A2 and 
 
 | 脚本 · Script | 功能 · What it does | 输出 · Writes |
 |---|---|---|
-| B1_process_vectors | 位移转速度 u = dispX·M/Δt；三级坏矢量剔除（>8 px、6 倍稳健标准差、Westerweel–Scarano 通用异常检测），不替补；有效率 ≥ 50 % 处计算时均、雷诺应力、偏度、涡量、TKE、生成项。Displacement to velocity; three-stage outlier removal without replacement; statistics where ≥ 50 % of samples are valid. | **`B_stats.mat`**, **`B_velocity.mat`** |
-| B2_mean_field | 中心线速度与 rms、回流区长度 L_r、尾迹亏损与半宽、切向速度反向角、收敛与 PDF。Centreline velocity and rms, recirculation length, wake deficit and half-width, reversal angle, convergence and PDFs. | `B_mean.mat` |
-| B3_figures | F01 有效率，F02 流线，F03 U/V，F04 涡量，F05 雷诺应力与实测平面 TKE，F06 生成项与偏度，F07 中心线，F08 剖面，F09 瞬时场，F14 收敛与 PDF（peak locking），V01 有效率阈值 0.5 与 0.4 对比。Figures F01–F09, F14, V01. | figures |
-| B4_lr_convergence | L_r 随平均长度的收敛（两种估计）、偏移中心线上的 L_r。Convergence of L_r with averaging length (two estimators), L_r along displaced centrelines. | `B_convergence.mat`, N04 |
+| B1_process_vectors | 位移转速度 u = dispX·M/Δt；三级坏矢量剔除（>8 px、6 倍稳健标准差、Westerweel–Scarano 通用异常检测），不替补；有效率 ≥ 50 % 处计算时均、雷诺应力、涡量、平面 TKE。Displacement to velocity; three-stage outlier removal without replacement; statistics where ≥ 50 % of samples are valid. | **`B_stats.mat`**, **`B_velocity.mat`** |
+| B2_mean_field | 中心线速度与 rms、回流区长度 L_r、收敛与 PDF（按 u_b）。Centreline velocity and rms, recirculation length, convergence and PDFs (in units of u_b). | `B_mean.mat` |
+| B3_figures | F01 有效率，F02 流线，F03 U/V，F04 涡量，F05 雷诺应力与实测平面 TKE，F07 中心线，F08 剖面，F09 四个原始瞬时场（不插值），F14 收敛与 PDF（peak locking）。Figures F01–F05, F07–F09, F14. | figures |
 
 **使用 · Use**：工作表要求的矢量图、等值线图和线图都在 B3 里。L_r 在报告中从圆柱后缘量起。
 All vector, contour and line plots the worksheet asks for are made by B3. L_r is quoted from the rear surface of the cylinder.
@@ -112,21 +110,23 @@ flowchart LR
   CFG["common/piv_cfg.m<br/>adopted calibration 采用的标定"] --> B1
   A1["A1 calibration<br/>标定"] -. checks 核对 .-> CFG
   B1["B1 vectors and statistics<br/>矢量与统计"] -->|B_stats, B_velocity| A2 & B2 & C1
-  A2["A2 inflow, Q, u_b<br/>来流与流量"] -->|"A_inflow: U0, u_b, bprof"| B2 & C2 & C3 & C4 & A3 & A4 & A5 & B3 & B4
-  B2["B2 mean field<br/>时均场"] -->|B_mean| B3 & B4
-  C1["C1 POD and phase<br/>POD 与相位"] -->|"C_pod: phi, amp, a, phase averages"| C2 & C3 & A3 & A4 & A5 & B3 & C4
+  A2["A2 inflow, Q, u_b<br/>来流与流量"] -->|"A_inflow: U0, u_b, bprof"| B2 & C2 & C3 & C4 & A3 & A4 & A5 & B3
+  B2["B2 mean field<br/>时均场"] -->|B_mean| B3
+  C1["C1 POD and phase<br/>POD 与相位"] -->|"C_pod: phi, amp, a, phase averages"| C2 & C3 & A3 & A4 & A5 & C4
   C3["C3 wake dynamics<br/>尾迹动力学"] -->|"C_literature: vortex tracks, wavelengths"| A4 & A5 & C4
 ```
 
 | 交接文件 · Hand-off file | 产生 · From | 使用 · Used by | 关键内容 · Key content |
 |---|---|---|---|
 | `B/B_stats.mat`, `B/B_velocity.mat` | B1 | 所有后续步骤 · all later steps | 网格、时均、应力、有效率；全部 4069 个速度场 · grid, means, stresses, valid fraction; all 4069 velocity fields |
-| `A/A_inflow.mat` | A2 | B2–B4, C2–C4, A3–A5 | U0、u_b、Q、Re、来流剖面 · U0, u_b, Q, Re, approach-flow profile |
-| `B/B_mean.mat` | B2 | B3, B4 | L_r、中心线、收敛数据 · L_r, centreline, convergence data |
-| `C/C_pod.mat` | C1 | C2–C4, A3–A5, B3 | POD 系数、相位 φ、振幅、相位平均场 · POD coefficients, phase, amplitude, phase averages |
+| `A/A_inflow.mat` | A2 | B2, B3, C2–C4, A3–A5 | U0、u_b、Q、Re、来流剖面 · U0, u_b, Q, Re, approach-flow profile |
+| `B/B_mean.mat` | B2 | B3 | L_r、中心线、收敛数据 · L_r, centreline, convergence data |
+| `C/C_pod.mat` | C1 | C2–C4, A3–A5 | POD 系数、相位 φ、振幅、相位平均场 · POD coefficients, phase, amplitude, phase averages |
 | `C/C_literature.mat` | C3 | A4, A5, C4 | 涡轨迹、波长、三重分解 · vortex tracks, wavelengths, triple decomposition |
 
-运行顺序 · Run order：A1 → B1 → A2 → B2 → C1 → C2 → C3 → A3 → A4 → A5 → B3 → B4 → C4
+运行顺序 · Run order：A1 → B1 → A2 → B2 → C1 → C2 → C3 → A3 → A4 → A5 → B3 → C4
+
+归档 · Archive：因汇报时间限制移出报告的脚本放在 `archive/`，不在 `run_all` 中运行，见 [`archive/README.md`](archive/README.md)。Scripts moved out of the report because of the time limit are in `archive/`; `run_all` does not run them (see [`archive/README.md`](archive/README.md)).
 
 ## 5. 关键结论 · Key results
 
@@ -162,7 +162,7 @@ flowchart LR
 - **Peak locking**：位移 PDF 在整像素处有尖峰，rms 有偏差，均值基本不受影响。 Displacement PDFs peak at integer pixels; rms values are biased, means hardly.
 - **缺失矢量 · Dropout**：有效率随相位变化：上剪切层测点（x/D ≈ 1.0–1.5）0.52–0.66，下剪切层测点 0.58–0.72，中心线 x/D ≈ 2 处 0.62–0.73。相位平均和 rms 可能偏低。 The valid fraction varies with phase: 0.52–0.66 at the upper shear-layer points (x/D ≈ 1.0–1.5), 0.58–0.72 at the lower one, 0.62–0.73 on the axis at x/D ≈ 2. Phase averages and rms may be biased low.
 - **相位方向 · Phase direction**：F12 和 A5 固定按 φ 递减为时间正向（由 A4 的涡运动方向确定）；V02 自动判断。重算 POD 后应确认方向仍一致。 F12 and A5 take decreasing φ as time (fixed from A4); V02 detects it. Re-check after recomputing the POD.
-- **其他 · Other**：B4 第二种 L_r 估计用固定门槛 x/D = 1.27；A2 的 Monte Carlo 列抽样是简化处理，不是完整 bootstrap；A3 的直接梯度 ε 公式在各向同性下给 14ν⟨u_x²⟩（标准值 15）；文献曲线目测数字化，约 ±0.02。 B4's second L_r estimator uses a fixed gate x/D = 1.27; A2's column resampling is a simplification, not a full bootstrap; A3's direct-gradient ε formula gives 14ν⟨u_x²⟩ under isotropy (15 is standard); reference curves are digitised by eye (about ±0.02).
+- **其他 · Other**：archive/B/B4 第二种 L_r 估计用固定门槛 x/D = 1.27；A2 的 Monte Carlo 列抽样是简化处理，不是完整 bootstrap；A3 的直接梯度 ε 公式在各向同性下给 14ν⟨u_x²⟩（标准值 15）；文献曲线目测数字化，约 ±0.02。 archive/B/B4's second L_r estimator uses a fixed gate x/D = 1.27; A2's column resampling is a simplification, not a full bootstrap; A3's direct-gradient ε formula gives 14ν⟨u_x²⟩ under isotropy (15 is standard); reference curves are digitised by eye (about ±0.02).
 
 ## 7. 版本说明 · Change log
 

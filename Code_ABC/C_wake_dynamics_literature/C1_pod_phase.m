@@ -6,7 +6,7 @@
 %   increases (A4), so physical time runs with decreasing phi.
 % Reads   B/B_stats.mat, B/B_velocity.mat
 % Writes  C/C_pod.mat (modes, energies, coefficients a, phi, amp, phase averages)
-%         <- hand-off: phi/amp/a to A (sampling rate) and B (snapshots in F09)
+%         <- hand-off: phi/amp/a to A (sampling rate)
 clear; close all;
 addpath(fullfile(fileparts(mfilename('fullpath')),'..','common'));
 c = piv_cfg(); out = c.C;

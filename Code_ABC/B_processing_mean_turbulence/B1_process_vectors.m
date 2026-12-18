@@ -7,7 +7,7 @@
 %   Coordinates: x/D, y/D with the origin at the cylinder centre. Rows of all fields run
 %   from top to bottom (y decreasing), as in the dataset; figures flip them.
 % Reads   Data/PIV_Data_Cyl.mat
-% Writes  B/B_stats.mat (U, V, uu, vv, uv, skewness, vorticity, production, k, valid fraction, masks)
+% Writes  B/B_stats.mat (U, V, uu, vv, uv, vorticity, in-plane k, valid fraction, masks)
 %         B/B_velocity.mat (u, v for all 4069 fields, m/s)
 clear; close all;
 addpath(fullfile(fileparts(mfilename('fullpath')),'..','common'));
@@ -70,24 +70,23 @@ fprintf('Mean v upstream above/below centre: %.4f / %.4f m/s\n', mean(V0(up & Y>
 U = mean(u,3,'omitnan'); V = mean(v,3,'omitnan');
 up_ = u-U; vp_ = v-V;
 uu = mean(up_.^2,3,'omitnan'); vv = mean(vp_.^2,3,'omitnan'); uv = mean(up_.*vp_,3,'omitnan');
-Su = mean(up_.^3,3,'omitnan')./uu.^1.5; Sv = mean(vp_.^3,3,'omitnan')./vv.^1.5;
 clear up_ vp_
-U(~stat_ok)=NaN; V(~stat_ok)=NaN; uu(~stat_ok)=NaN; vv(~stat_ok)=NaN; uv(~stat_ok)=NaN; Su(~stat_ok)=NaN; Sv(~stat_ok)=NaN;
+U(~stat_ok)=NaN; V(~stat_ok)=NaN; uu(~stat_ok)=NaN; vv(~stat_ok)=NaN; uv(~stat_ok)=NaN;
+% local velocities beside the cylinder, used by A2/A4/A5 (Utop). Uinf and this ReD are NOT the
+% report's reference values: the report uses u_b and Re_D = u_b D/nu from A2.
 % free stream: upstream column band, outside |y|>1 (FOV left part above cylinder)
 fs = X>-1 & X<-0.6 & abs(Y)>1.0 & stat_ok;
 Uinf = mean(U(fs),'omitnan');
 fsTop = X>1 & Y>1.3 & stat_ok; Utop = mean(U(fsTop),'omitnan');
 ReD = Uinf*D/nu;
-fprintf('U_inf (upstream, |y|>D) = %.4f m/s, U top region = %.4f m/s, Re_D = %.0f\n', Uinf, Utop, ReD);
+fprintf('local U beside the cylinder (upstream, |y|>D) = %.4f m/s, U top region = %.4f m/s (not the report reference; see A2)\n', Uinf, Utop);
 % grid spacing (uniform)
 hx = abs(X(1,2)-X(1,1))*D; hy = abs(Y(2,1)-Y(1,1))*D; sy = sign(Y(2,1)-Y(1,1));
 [dUdx,~] = gradient(U,hx,hy*sy); [~,dUdy] = gradient(U,hx,hy*sy);
 [dVdx,~] = gradient(V,hx,hy*sy); [~,dVdy] = gradient(V,hx,hy*sy);
 Wz = dVdx - dUdy;                                  % 1/s
-Prod = -(uu.*dUdx + uv.*(dUdy+dVdx) + vv.*dVdy);  % 2D TKE production
-k2 = 0.5*(uu+vv);                                  % TKE, measured in-plane part
-k3 = 0.75*(uu+vv);                                 % 3D estimate assuming w'w' = (u'u'+v'v')/2
-save([res 'B_stats.mat'],'X','Y','U','V','uu','vv','uv','Su','Sv','Wz','Prod','k2','k3','vf','stat_ok','mask_cyl', ...
+k2 = 0.5*(uu+vv);                                  % TKE, measured in-plane part (w' is not measured)
+save([res 'B_stats.mat'],'X','Y','U','V','uu','vv','uv','Wz','k2','vf','stat_ok','mask_cyl', ...
      'Uinf','Utop','ReD','D','mag','dt','nu','rho','hx','hy','sy','nb1','nb2','nan0','-v7.3');
 save([res 'B_velocity.mat'],'X','Y','u','v','D','mag','dt','Uinf','-v7.3');
 fprintf('B1 saved. nt=%d grid=%dx%d hx=%.2f mm\n', nt, ny, nx, hx*1e3);

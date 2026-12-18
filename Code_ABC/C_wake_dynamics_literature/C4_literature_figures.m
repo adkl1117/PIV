@@ -2,7 +2,7 @@
 %     Member C, report chapter 4 (unsteady wake, literature) and appendix.
 %   L01 centreline vs literature, L02 mean profiles, L03 Reynolds stresses at equal x'/Lr,
 %   N01 triple decomposition, N02 vortex tracking, N03 shedding intermittency, N05 asymmetry,
-%   N06 harmonic content on the axis.  (N04, the L_r convergence, is in B4.)
+%   N06 harmonic content on the axis.  (N04, the L_r convergence, is in archive/B/B4.)
 % Reads   C/C_literature.mat, C/C_pod.mat, B/B_stats.mat, A/A_inflow.mat (u_b), lit_tremblay.m
 % Writes  C/L01..L03, N01..N03, N05, N06 (.png), C/C_wake_centre.mat, C/C_harmonics.mat
 clear; close all;
