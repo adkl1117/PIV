@@ -232,7 +232,7 @@
   <rect x="320" y="186" width="310" height="44" rx="22" fill="#fff" stroke="#c9ccd3"/>
   <text class="fn" x="338" y="213">A_inflow.mat: U0, u_b, Q, Re</text>
   <rect x="680" y="180" width="300" height="56" rx="8" fill="#f4f5f7" stroke="#d6d8dd"/>
-  <text class="t1" x="694" y="202">B2–B4, C2, C3, A3–A5</text>
+  <text class="t1" x="694" y="202">B2–B4, C2–C4, A3–A5</text>
   <text class="t2" x="694" y="222"><tspan class="zh">归一化与 Re · </tspan><tspan class="en"> normalisation and Re</tspan></text>
   <path class="ln" d="M270,208 L316,208" marker-end="url(#arr)"/><path class="ln" d="M630,208 L676,208" marker-end="url(#arr)"/>
 
@@ -275,7 +275,7 @@
     <thead><tr><th><span class="zh">文件</span><span class="en">File</span></th><th><span class="zh">产生</span><span class="en">From</span></th><th><span class="zh">使用</span><span class="en">Used by</span></th><th><span class="zh">关键内容</span><span class="en">Key content</span></th></tr></thead>
     <tbody>
       <tr><td><code>B/B_stats.mat</code>, <code>B/B_velocity.mat</code></td><td>B1</td><td><span class="zh">所有后续步骤</span><span class="en">all later steps</span></td><td><span class="zh">网格、时均、应力、有效率；4069 个速度场</span><span class="en">grid, means, stresses, valid fraction; 4069 velocity fields</span></td></tr>
-      <tr><td><code>A/A_inflow.mat</code></td><td>A2</td><td>B2–B4, C2, C3, A3–A5</td><td><span class="zh">U0、u_b、Q、Re、来流剖面</span><span class="en">U0, u_b, Q, Re, approach-flow profile</span></td></tr>
+      <tr><td><code>A/A_inflow.mat</code></td><td>A2</td><td>B2–B4, C2–C4, A3–A5</td><td><span class="zh">U0、u_b、Q、Re、来流剖面</span><span class="en">U0, u_b, Q, Re, approach-flow profile</span></td></tr>
       <tr><td><code>B/B_mean.mat</code></td><td>B2</td><td>B3, B4</td><td><span class="zh">L_r、中心线、收敛数据</span><span class="en">L_r, centreline, convergence data</span></td></tr>
       <tr><td><code>C/C_pod.mat</code></td><td>C1</td><td>C2–C4, A3–A5, B3</td><td><span class="zh">POD 系数、相位、振幅、相位平均场</span><span class="en">POD coefficients, phase, amplitude, phase averages</span></td></tr>
       <tr><td><code>C/C_literature.mat</code></td><td>C3</td><td>A4, A5, C4</td><td><span class="zh">涡轨迹、波长、三重分解</span><span class="en">vortex tracks, wavelengths, triple decomposition</span></td></tr>
@@ -309,8 +309,8 @@ run_step('B_processing_mean_turbulence/B3_figures')  % one step; the steps it ne
 
 <section id="figures">
   <h2><span class="zh">主要图</span><span class="en">Main figures</span></h2>
-  <p class="lead zh">图中速度目前用 U0 归一化（见“已知限制”）。</p>
-  <p class="lead en">Velocities in the figures are currently normalised with U0 (see limitations).</p>
+  <p class="lead zh">按工作表要求，长度用 D、速度用 u_b、应力和 TKE 用 u_b² 归一化；只有与文献对比的图（如 L01）沿用文献的来流速度 U0；F17（流量推算）保留 m/s，F18 比较几种参考速度下的 St。</p>
+  <p class="lead en">As the worksheet asks, lengths are normalised with D, velocities with u_b and stresses and TKE with u_b²; only the literature comparisons (such as L01) keep the approach velocity U0 used by the reference data; F17 (discharge construction) stays in m/s, and F18 compares St for several reference velocities.</p>
   <h3><span class="tag">A</span><span class="zh">实验参数</span><span class="en">Experimental parameters</span></h3>
   <div class="figs">
     <figure><img src="img/abc/F17_discharge.png" alt="F17 discharge" loading="lazy"><figcaption><span class="zh">F17 流量：剖面构造、Monte Carlo 分布、敏感性</span><span class="en">F17 discharge: profile construction, Monte Carlo distribution, sensitivity</span></figcaption></figure>
@@ -325,8 +325,8 @@ run_step('B_processing_mean_turbulence/B3_figures')  % one step; the steps it ne
   </div>
   <h3><span class="tag c">C</span><span class="zh">非定常尾迹与文献</span><span class="en">Unsteady wake and literature</span></h3>
   <div class="figs">
-    <figure><img src="img/F12b_phase_animation.gif" alt="F12b phase-averaged vorticity" loading="lazy"><figcaption><span class="zh">F12b 相位平均涡量（时间方向为 φ 递减）</span><span class="en">F12b phase-averaged vorticity (time runs with decreasing φ)</span></figcaption></figure>
-    <figure><img src="img/N01_triple_decomposition.png" alt="N01 triple decomposition" loading="lazy"><figcaption><span class="zh">N01 三重分解：相干与随机部分</span><span class="en">N01 triple decomposition: coherent and stochastic parts</span></figcaption></figure>
+    <figure><img src="img/abc/F12b_phase_animation.gif" alt="F12b phase-averaged vorticity" loading="lazy"><figcaption><span class="zh">F12b 相位平均涡量（时间方向为 φ 递减）</span><span class="en">F12b phase-averaged vorticity (time runs with decreasing φ)</span></figcaption></figure>
+    <figure><img src="img/abc/N01_triple_decomposition.png" alt="N01 triple decomposition" loading="lazy"><figcaption><span class="zh">N01 三重分解：相干与随机部分</span><span class="en">N01 triple decomposition: coherent and stochastic parts</span></figcaption></figure>
     <figure><img src="img/abc/L01_centreline_vs_lit.png" alt="L01 centreline vs literature" loading="lazy"><figcaption><span class="zh">L01 中心线与 Tremblay（2001）对比</span><span class="en">L01 centreline compared with Tremblay (2001)</span></figcaption></figure>
   </div>
 </section>
@@ -334,7 +334,7 @@ run_step('B_processing_mean_turbulence/B3_figures')  % one step; the steps it ne
 <section id="limits">
   <h2><span class="zh">已知限制</span><span class="en">Known limitations</span></h2>
   <ul class="tight">
-    <li><span class="zh"><b>归一化：</b>图用 U0 归一化，工作表要求 u_b。改用 u_b 时速度乘 1.183，应力和 TKE 乘 1.40。</span><span class="en"><b>Normalisation:</b> figures use U0, the worksheet asks for u_b; multiply velocities by 1.183 and stresses/TKE by 1.40.</span></li>
+    <li><span class="zh"><b>参考速度：</b>u_b 来自流量反推（95 % 区间约 ±5 %），其不确定度会传到所有以 u_b 或其幂归一化的量（x/D 不受影响）；文献对比图用 U0（= 1.183 u_b），其中按速度归一化的数值不能与其他图直接比较。</span><span class="en"><b>Reference velocity:</b> u_b comes from the discharge estimate (95 % range about ±5 %), and its uncertainty carries over to every quantity normalised with u_b or its powers (x/D is not affected); the literature figures use U0 (= 1.183 u_b), so their velocity-normalised values are not directly comparable with the other figures.</span></li>
     <li><span class="zh"><b>采样率：</b>f_s（帧对之间）未核实；记录可能分几段，中断会影响跨段的相位步长、频谱和自相关，不影响时均和 rms。帧对内的 Δt = 3000 µs 是确定的。</span><span class="en"><b>Frame rate:</b> f_s (between pairs) is unverified; breaks in the record would affect the phase steps across them, the spectra and the autocorrelations, not means and rms. The pulse separation Δt = 3000 µs within a pair is known.</span></li>
     <li><span class="zh"><b>Peak locking：</b>位移 PDF 在整像素处有尖峰，rms 有偏差，均值基本不受影响。</span><span class="en"><b>Peak locking:</b> displacement PDFs peak at integer pixels; rms values are biased, means hardly.</span></li>
     <li><span class="zh"><b>缺失矢量：</b>有效率随相位变化：上剪切层 0.52–0.66，下剪切层 0.58–0.72，中心线 x/D ≈ 2 处 0.62–0.73；相位平均和 rms 可能偏低。</span><span class="en"><b>Dropout:</b> the valid fraction varies with phase: 0.52–0.66 in the upper shear layer, 0.58–0.72 in the lower, 0.62–0.73 on the axis at x/D ≈ 2; phase averages and rms may be biased low.</span></li>
@@ -344,8 +344,8 @@ run_step('B_processing_mean_turbulence/B3_figures')  % one step; the steps it ne
 
 <section>
   <h2><span class="zh">版本说明</span><span class="en">Change log</span></h2>
-  <p class="zh">由原流程 <code>src/</code>（s1–s12）及两份审稿复核脚本按分工重排；重排后、修正前全部数组与原结果逐元素相同。之后按两轮外部代码审核修正了步长比例的分母、A4 的频率取值与 F18、F02 的 Re、F05 的 TKE、L02/L03 的标注和 B4 的门槛说明。详见 <a href="https://github.com/adkl1117/PIV/blob/main/Code_ABC/README.md">README</a>。</p>
-  <p class="en">Reorganised from the original scripts in <code>src/</code> (s1–s12) and two review scripts; right after the reorganisation, before the fixes, every array matched the original results exactly. Two rounds of external code review then led to fixes of the step-fraction denominator, A4's frequency and F18, the Re in F02, the TKE in F05, the L02/L03 labels and the B4 gate. See the <a href="https://github.com/adkl1117/PIV/blob/main/Code_ABC/README.md">README</a>.</p>
+  <p class="zh">由原流程 <code>src/</code>（s1–s12）及两份审稿复核脚本按分工重排；重排后、修正前全部数组与原结果逐元素相同。之后按两轮外部代码审核修正了步长比例的分母、A4 的频率取值与 F18、F02 的 Re、F05 的 TKE、L02/L03 的标注和 B4 的门槛说明；最后按工作表把自有结果图改为 u_b 归一化（文献对比图保持 U0，F17 保留 m/s，F18 比较多种参考速度）。详见 <a href="https://github.com/adkl1117/PIV/blob/main/Code_ABC/README.md">README</a>。</p>
+  <p class="en">Reorganised from the original scripts in <code>src/</code> (s1–s12) and two review scripts; right after the reorganisation, before the fixes, every array matched the original results exactly. Two rounds of external code review then led to fixes of the step-fraction denominator, A4's frequency and F18, the Re in F02, the TKE in F05, the L02/L03 labels and the B4 gate; finally the figures of our own results were switched to u_b normalisation as the worksheet asks (literature figures keep U0, F17 stays in m/s, F18 compares several reference velocities). See the <a href="https://github.com/adkl1117/PIV/blob/main/Code_ABC/README.md">README</a>.</p>
 </section>
 
 </main>

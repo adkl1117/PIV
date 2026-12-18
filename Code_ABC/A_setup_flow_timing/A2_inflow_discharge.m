@@ -131,18 +131,19 @@ fprintf('hand-off: U0 = %.4f m/s, u_b = %.4f m/s, Q = %.3f l/s, Re_D(u_b) = %.0f
 %% F15: empty-flume profiles and comparison with the flow around the cylinder
 fl = @(F) flipud(F); Xf = fl(X); Yf = fl(Y); xv = X(1,:); yv = Y(:,1);
 xl = [min(X(:)) max(X(:))]; yl = [min(Y(:)) max(Y(:))];
-bp = bprof; f = figure('Position',[0 0 1500 560]); tiledlayout(1,3,'TileSpacing','compact','Padding','compact');
+bp = bprof; nu_ = ub;   % worksheet normalisation: velocities / u_b
+f = figure('Position',[0 0 1500 560]); tiledlayout(1,3,'TileSpacing','compact','Padding','compact');
 nexttile; hold on; grid on; set(gca,'GridColor',[0.88 0.88 0.86],'GridAlpha',1);
-fill([bp.U-bp.Ustd_x; flipud(bp.U+bp.Ustd_x)],[bp.y; flipud(bp.y)],C{1},'FaceAlpha',0.15,'EdgeColor','none');
-p1=plot(bp.U,bp.y,'-','Color',C{1});
-[~,ixu] = min(abs(xv-(-0.85))); p2=plot(S.U(:,ixu),yv,'-','Color',C{2});
-[~,ixd] = min(abs(xv-2.5)); p3=plot(S.U(:,ixd),yv,'-','Color',C{3});
-xlabel('\langle u\rangle [m/s]'); ylabel('y/D'); yline([-0.5 0.5],':','Color',ink2,'LineWidth',0.8,'HandleVisibility','off');
+fill([bp.U-bp.Ustd_x; flipud(bp.U+bp.Ustd_x)]/nu_,[bp.y; flipud(bp.y)],C{1},'FaceAlpha',0.15,'EdgeColor','none');
+p1=plot(bp.U/nu_,bp.y,'-','Color',C{1});
+[~,ixu] = min(abs(xv-(-0.85))); p2=plot(S.U(:,ixu)/nu_,yv,'-','Color',C{2});
+[~,ixd] = min(abs(xv-2.5)); p3=plot(S.U(:,ixd)/nu_,yv,'-','Color',C{3});
+xlabel('\langle u\rangle / u_b'); ylabel('y/D'); yline([-0.5 0.5],':','Color',ink2,'LineWidth',0.8,'HandleVisibility','off');
 legend([p1 p2 p3],{'empty flume (x-averaged)',sprintf('with cylinder, x/D = %.2f',xv(ixu)),sprintf('with cylinder, x/D = %.2f',xv(ixd))},'Box','off','Location','northwest');
 title('Approach flow vs. flow with cylinder');
 nexttile; hold on; grid on; set(gca,'GridColor',[0.88 0.88 0.86],'GridAlpha',1);
-plot(bp.urms,bp.y,'-','Color',C{1}); plot(bp.vrms,bp.y,'-','Color',C{2}); xlabel('rms [m/s]'); legend({'u_{rms}','v_{rms}'},'Box','off'); title('Empty flume fluctuations');
-nexttile; set(gca,'Color',nodata); hold on; F = fl(Ub); pcolor(Xf,Yf,F); shading interp; colormap(gca,seq); cb=colorbar; cb.Label.String='\langle u\rangle [m/s]';
+plot(bp.urms/nu_,bp.y,'-','Color',C{1}); plot(bp.vrms/nu_,bp.y,'-','Color',C{2}); xlabel('rms / u_b'); legend({'u_{rms}','v_{rms}'},'Box','off'); title('Empty flume fluctuations');
+nexttile; set(gca,'Color',nodata); hold on; F = fl(Ub)/nu_; pcolor(Xf,Yf,F); shading interp; colormap(gca,seq); cb=colorbar; cb.Label.String='\langle u\rangle / u_b';
 axis image; xlim(xl); ylim(yl); xlabel('x/D'); title(sprintf('Empty flume mean field (N = %d)',nb_t));
 plot(0.5*cos(th),0.5*sin(th),'--','Color',C{2},'LineWidth',1);
 exportgraphics(f,[out 'F15_bulk_flow.png'],'Resolution',140); close(f);

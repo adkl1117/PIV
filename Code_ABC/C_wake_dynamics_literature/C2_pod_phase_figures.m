@@ -4,14 +4,14 @@
 %   F12b GIF of F12, V02 one shedding cycle in 8 phases (valid fraction >= 0.4), V02b GIF of 24 phases.
 %   Tiles and frames run with DECREASING phi, which is physical time (A4: vortex cores move
 %   upstream as phi increases).
-% Reads   B/B_stats.mat, B/B_velocity.mat, C/C_pod.mat, A/A_inflow.mat (U0)
+% Reads   B/B_stats.mat, B/B_velocity.mat, C/C_pod.mat, A/A_inflow.mat (u_b)
 % Writes  C/F10_pod_energy.png, C/F11_pod_modes.png, C/F12_phase_averaged_vorticity.png,
 %         C/F12b_phase_animation.gif, C/V02_shedding_cycle_8phases.png, C/V02b_shedding_cycle.gif
 clear; close all;
 addpath(fullfile(fileparts(mfilename('fullpath')),'..','common'));
 c = piv_cfg(); fig = c.C;
 S = load([c.B 'B_stats.mat']); A = load([c.C 'C_pod.mat']);
-I = load([c.A 'A_inflow.mat'],'U0'); U0 = I.U0; D = S.D;
+I = load([c.A 'A_inflow.mat'],'ub'); Uref = I.ub; D = S.D;   % worksheet normalisation: velocities / u_b
 st = piv_style(); C = st.C; ink = st.ink; ink2 = st.ink2; nodata = st.nodata; seq = st.seq; div = st.div; th = st.th; cyl = st.cyl;
 fl = @(F) flipud(F);
 X = fl(S.X); Y = fl(S.Y);
@@ -48,21 +48,21 @@ ordT = A.nbin:-1:1;
 f = figure('Position',[0 0 1800 1060]); tl = tiledlayout(3,4,'TileSpacing','tight','Padding','compact');
 title(tl,'Time runs left to right, top to bottom (\phi decreasing; the sign of the POD phase is arbitrary)','FontSize',11);
 for b=ordT
-  w = fl(A.Wph(:,:,b))*D/U0; up=fl(A.Uph(:,:,b))/U0; vp=fl(A.Vph(:,:,b))/U0;
-  nexttile; set(gca,'Color',nodata); hold on; pcolor(X,Y,w); shading interp; colormap(gca,div); caxis([-8 8]);
+  w = fl(A.Wph(:,:,b))*D/Uref; up=fl(A.Uph(:,:,b))/Uref; vp=fl(A.Vph(:,:,b))/Uref;
+  nexttile; set(gca,'Color',nodata); hold on; pcolor(X,Y,w); shading interp; colormap(gca,div); caxis([-10 10]);
   s=3; quiver(X(1:s:end,1:s:end),Y(1:s:end,1:s:end),up(1:s:end,1:s:end),vp(1:s:end,1:s:end),1.2,'Color',[ink 0.65],'LineWidth',0.45);
   cyl(); axis image; xlim(xl); ylim(yl); set(gca,'FontSize',8);
   title(sprintf('\\phi = %d° (n = %d)', round(-180+(b-0.5)*360/A.nbin), A.nph(b)),'FontSize',9);
 end
-cb = colorbar; cb.Layout.Tile='east'; cb.Label.String='\langle\omega_z\rangle_\phi D / U_0';
+cb = colorbar; cb.Layout.Tile='east'; cb.Label.String='\langle\omega_z\rangle_\phi D / u_b';
 exportgraphics(f,[fig 'F12_phase_averaged_vorticity.png'],'Resolution',130); close(f);
 
 %% F12b: GIF animation of the phase average
 gif = [fig 'F12b_phase_animation.gif'];
 f = figure('Position',[0 0 900 640],'Color','w');
 for b=ordT
-  clf; w = fl(A.Wph(:,:,b))*D/U0; up=fl(A.Uph(:,:,b))/U0; vp=fl(A.Vph(:,:,b))/U0;
-  ax=axes; set(ax,'Color',nodata); hold on; pcolor(X,Y,w); shading interp; colormap(div); caxis([-8 8]); cb=colorbar; cb.Label.String='\omega_z D/U_0';
+  clf; w = fl(A.Wph(:,:,b))*D/Uref; up=fl(A.Uph(:,:,b))/Uref; vp=fl(A.Vph(:,:,b))/Uref;
+  ax=axes; set(ax,'Color',nodata); hold on; pcolor(X,Y,w); shading interp; colormap(div); caxis([-10 10]); cb=colorbar; cb.Label.String='\omega_z D/u_b';
   up2=up; vp2=vp; up2(isnan(up2))=0; vp2(isnan(vp2))=0; hs=streamslice(X,Y,up2,vp2,1.6); set(hs,'Color',[ink 0.6],'LineWidth',0.6);
   cyl(); axis image; xlim(xl); ylim(yl); xlabel('x/D'); ylabel('y/D'); title(sprintf('Phase-averaged vorticity, \\phi = %d°  (time: \\phi decreasing)', round(-180+(b-0.5)*360/A.nbin)));
   drawnow; fr = getframe(f); [im,map] = rgb2ind(fr.cdata,256,'nodither');
@@ -73,7 +73,7 @@ close(f);
 %% V02 / V02b: one full shedding cycle with the relaxed threshold vf >= 0.4 (from s11)
 load([c.B 'B_velocity.mat'],'u','v');
 thr = 0.4; vf = fl(S.vf); mc = fl(S.mask_cyl);
-u = flip(u,1)/U0; v = flip(v,1)/U0;
+u = flip(u,1)/Uref; v = flip(v,1)/Uref;
 hx = X(1,2)-X(1,1); hy = Y(2,1)-Y(1,1);
 phi = A.phi(:); use = A.use(:);
 nb8 = 8; [W8, U8, V8, n8, L8] = phase_avg(u, v, phi, use, nb8, thr, mc, hx, hy);
@@ -97,7 +97,7 @@ f = figure('Position',[0 0 1900 790]); tl = tiledlayout(2,4,'TileSpacing','compa
 for k = 1:nb8
   b = ord8(k);
   ax = nexttile; set(ax,'Color',nodata); hold on
-  pcolor(X,Y,W8(:,:,b)); shading interp; colormap(ax,div); caxis([-8 8]);
+  pcolor(X,Y,W8(:,:,b)); shading interp; colormap(ax,div); caxis([-10 10]);
   contour(X,Y,L8(:,:,b),[-1 -1]*lam_thr(L8),'-','Color',ink,'LineWidth',0.8);
   s = 3; quiver(X(1:s:end,1:s:end),Y(1:s:end,1:s:end),U8(1:s:end,1:s:end,b),V8(1:s:end,1:s:end,b),1.1,'Color',[ink 0.55],'LineWidth',0.4);
   cyl(); axis image; xlim(xl); ylim(yl); set(ax,'FontSize',8.5);
@@ -105,7 +105,7 @@ for k = 1:nb8
   if k > 4, xlabel('x/D'); end
   if mod(k,4) == 1, ylabel('y/D'); end
 end
-cb = colorbar; cb.Layout.Tile = 'east'; cb.Label.String = '\langle\omega_z\rangle_\phi D / U_0';
+cb = colorbar; cb.Layout.Tile = 'east'; cb.Label.String = '\langle\omega_z\rangle_\phi D / u_b';
 tl.Title.String = 'One complete Karman shedding cycle (phase-averaged vorticity)'; tl.Title.FontSize = 13;
 tl.Subtitle.String = { ...
   'Phase from POD modes 1-2 (snapshots with amplitude r > 0.5); time direction set by the downstream travel of the vortex cores.', ...
@@ -119,8 +119,8 @@ f = figure('Position',[0 0 900 620],'Color','w');
 for k = 1:nb24
   if tdir > 0, b = k; else, b = nb24 + 1 - k; end
   clf; ax = axes; set(ax,'Color',nodata); hold on
-  pcolor(X,Y,W24(:,:,b)); shading interp; colormap(div); caxis([-8 8]);
-  cb = colorbar; cb.Label.String = '\langle\omega_z\rangle_\phi D/U_0';
+  pcolor(X,Y,W24(:,:,b)); shading interp; colormap(div); caxis([-10 10]);
+  cb = colorbar; cb.Label.String = '\langle\omega_z\rangle_\phi D/u_b';
   s = 3; quiver(X(1:s:end,1:s:end),Y(1:s:end,1:s:end),U24(1:s:end,1:s:end,b),V24(1:s:end,1:s:end,b),1.1,'Color',[ink 0.55],'LineWidth',0.4);
   cyl(); axis image; xlim(xl); ylim(yl); xlabel('x/D'); ylabel('y/D');
   title(sprintf('Phase-averaged vorticity, t/T = %.2f  (n = %d)', (k-1)/nb24, n24(b)));

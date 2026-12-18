@@ -57,19 +57,19 @@ xlim([0.3 3]); ylim([0 0.8]); xlabel('assumed frame rate f_s [Hz]'); ylabel('Str
 title(sprintf('(a) Strouhal number vs f_s; window %.2f-%.2f Hz', xw)); grid on; set(gca,'GridColor',grid_c,'GridAlpha',1);
 legend('Box','off','Location','southoutside','NumColumns',2);
 nexttile; hold on
-yline(1,'-','Color',ink,'LineWidth',0.8,'DisplayName','U_c = U_0');
-plot(fsv, lam_core*D*frac*fsv/U0,'-','Color',C{1},'LineWidth',2,'DisplayName',sprintf('vortex cores (\\lambda = %.2f D)',lam_core));
-plot(fsv, lam_pod*D*frac*fsv/U0,'-','Color',C{3},'LineWidth',2,'DisplayName',sprintf('POD phase velocity (\\lambda = %.2f D)',lam_pod));
+yline(1,'-','Color',ink,'LineWidth',0.8,'DisplayName','U_c = u_b');
+plot(fsv, lam_core*D*frac*fsv/ub,'-','Color',C{1},'LineWidth',2,'DisplayName',sprintf('vortex cores (\\lambda = %.2f D)',lam_core));
+plot(fsv, lam_pod*D*frac*fsv/ub,'-','Color',C{3},'LineWidth',2,'DisplayName',sprintf('POD phase velocity (\\lambda = %.2f D)',lam_pod));
 cq = {C{1},C{3}}; lamq = [lam_core lam_pod];
 for fs = [1 2]
   for q = 1:2
-    vq = lamq(q)*D*frac*fs/U0;
+    vq = lamq(q)*D*frac*fs/ub;
     plot(fs, vq,'o','MarkerSize',8,'MarkerFaceColor',cq{q},'MarkerEdgeColor','w','LineWidth',1.5,'HandleVisibility','off');
     text(fs+0.07, vq, sprintf('%.2f',vq),'Color',ink,'FontSize',9);
   end
 end
 xline([1 2],':','Color',ink,'HandleVisibility','off');
-xlim([0.3 3]); ylim([0 2]); xlabel('assumed frame rate f_s [Hz]'); ylabel('U_c / U_0  (n = 0)');
+xlim([0.3 3]); ylim([0 2.4]); xlabel('assumed frame rate f_s [Hz]'); ylabel('U_c / u_b  (n = 0)');
 title('(b) convection speed in the formation region'); grid on; set(gca,'GridColor',grid_c,'GridAlpha',1);
 legend('Box','off','Location','northwest');
 exportgraphics(f1,[out 'N07_fs_sensitivity.png'],'Resolution',140); close(f1);
