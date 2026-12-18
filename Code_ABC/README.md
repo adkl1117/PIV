@@ -133,7 +133,7 @@ flowchart LR
 | 量 · Quantity | 值 · Value | 来源 · Script |
 |---|---|---|
 | 放大率 · Magnification | 0.0853 mm/px（亮环 ring peak；无粒子圆盘法高 7.2 % · particle-free disc 7.2 % higher） | A1 |
-| 有效矢量 · Valid vectors | 69.7 % | B1 |
+| 有效矢量 · Valid vectors | 70.0 % | B1 |
 | 来流湍流度 · Inflow turbulence | Tu 11.7 %, Tv 9.2 % | A2 |
 | 流量 · Discharge Q | 0.384 l/s（95 %：0.364–0.402） | A2 |
 | 断面平均流速 · Bulk velocity u_b | 0.0542 m/s；U0（圆柱高度 · at cylinder height）0.0641 m/s | A2 |
