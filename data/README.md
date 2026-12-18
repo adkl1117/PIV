@@ -38,8 +38,8 @@ Each file holds one struct `pivdata` · 每个文件含一个结构体 `pivdata`
 | `pixX`, `pixY` | 64 × 86 | vector positions in pixels; `pixY` points up / 矢量位置（像素），pixY 向上 / Vektorpositionen in Pixeln, `pixY` zeigt nach oben |
 | `dispX`, `dispY` | 64 × 86 × N<sub>t</sub> | particle displacement in pixels, NaN where invalid; N<sub>t</sub> = 4069 (cylinder) and 690 (empty channel), although `Help.txt` says 6000 / 粒子位移（像素），无效处为 NaN；N<sub>t</sub> = 4069（有圆柱）和 690（空水槽），`Help.txt` 中写的 6000 不准 / Partikelverschiebung in Pixeln, NaN wo ungültig; N<sub>t</sub> = 4069 (Zylinder) und 690 (leerer Kanal), obwohl `Help.txt` 6000 angibt |
 
-Processing done before delivery (from `Help.txt`): background subtraction, multi-pass interrogation 64 → 32 px with peak-height validation, median filter, no substitution of removed vectors. The magnification and the frame rate are not given and are determined by the scripts (`s1_calibration.m`, `s1b_ring.m`, `s6_flowrate_timing.m`).
+Processing done before delivery (from `Help.txt`): background subtraction, multi-pass interrogation 64 → 32 px with peak-height validation, median filter, no substitution of removed vectors. The magnification and the frame rate are not given and are determined by the scripts (`Code_ABC/A_setup_flow_timing/A1_calibration.m`, `A2_inflow_discharge.m`, `A4_sampling_rate.m`).
 
-数据在交付前已经做过（见 `Help.txt`）：减背景、64 → 32 px 多级判读并做峰高验证、中值滤波、剔除的矢量不替补。放大率和采样率没有给出，由脚本确定（`s1_calibration.m`、`s1b_ring.m`、`s6_flowrate_timing.m`）。
+数据在交付前已经做过（见 `Help.txt`）：减背景、64 → 32 px 多级判读并做峰高验证、中值滤波、剔除的矢量不替补。放大率和采样率没有给出，由脚本确定（`Code_ABC/A_setup_flow_timing/` 中的 `A1_calibration.m`、`A2_inflow_discharge.m`、`A4_sampling_rate.m`）。
 
-Vorverarbeitung vor der Übergabe (laut `Help.txt`): Hintergrundabzug, mehrstufige Auswertung 64 → 32 px mit Prüfung der Peakhöhe, Medianfilter, entfernte Vektoren werden nicht ersetzt. Abbildungsmaßstab und Bildrate sind nicht angegeben und werden von den Skripten bestimmt (`s1_calibration.m`, `s1b_ring.m`, `s6_flowrate_timing.m`).
+Vorverarbeitung vor der Übergabe (laut `Help.txt`): Hintergrundabzug, mehrstufige Auswertung 64 → 32 px mit Prüfung der Peakhöhe, Medianfilter, entfernte Vektoren werden nicht ersetzt. Abbildungsmaßstab und Bildrate sind nicht angegeben und werden von den Skripten bestimmt (`Code_ABC/A_setup_flow_timing/A1_calibration.m`, `A2_inflow_discharge.m`, `A4_sampling_rate.m`).
