@@ -1,9 +1,15 @@
 % B1  Displacement -> velocity, outlier removal, time-averaged statistics
 %     Member B, report chapter 3 "Data evaluation" and chapter 4 (mean field, Reynolds stresses, TKE).
 %   u = dispX * M / dt with the adopted calibration (A1, piv_cfg).
-%   Outliers (removed, not replaced): |disp| > 8 px; > 6 robust sigma from the local time-series
-%   median; universal outlier detection (Westerweel & Scarano 2005, 3x3, threshold 2, eps 0.1 px).
-%   Statistics only where at least 50 % of the samples are valid.
+%   The delivered data are already processed (Help.txt): background subtraction, multi-pass
+%   interrogation 64 -> 32 px with peak-height validation, median filter, no substitution.
+%   On top of that ONE published test is applied: the universal outlier detection of
+%   Westerweel & Scarano (2005, Exp. Fluids 39:1096-1100), normalised median test on the 3x3
+%   neighbourhood, threshold 2, eps = 0.1 px, applied where at least 3 of the 8 neighbours are
+%   valid. Removed vectors are not replaced.
+%   Without it, peak Reynolds stresses are up to ~19 % higher while the mean field and L_r are
+%   unchanged (check of 18 Dec 2026, compare_filters.m).
+%   Statistics only where at least 50 % of the samples are valid (our choice).
 %   Coordinates: x/D, y/D with the origin at the cylinder centre. Rows of all fields run
 %   from top to bottom (y decreasing), as in the dataset; figures flip them.
 % Reads   Data/PIV_Data_Cyl.mat
@@ -29,16 +35,7 @@ fprintf('NaN-core centroid: x/D=%.3f y/D=%.3f (should be ~0)\n', mean(X(m)), mea
 % ---- masks ----
 R = hypot(X,Y);
 mask_cyl = R <= 0.5 + 0.5*16*mag/D;                       % cylinder + half vector spacing
-% ---- outlier detection ----
-% (a) global: |disp| > 8 px (quarter of 32 px window) or beyond 6 robust-sigma of local time series
-mag_d = hypot(dx,dy);
-bad = mag_d > 8;
-med_t = median(dx,3,'omitnan'); mad_t = 1.4826*median(abs(dx-med_t),3,'omitnan');
-med_tv = median(dy,3,'omitnan'); mad_tv = 1.4826*median(abs(dy-med_tv),3,'omitnan');
-bad = bad | abs(dx-med_t) > 6*max(mad_t,0.1) | abs(dy-med_tv) > 6*max(mad_tv,0.1);
-nb1 = nnz(bad & ~nan0);
-dx(bad)=NaN; dy(bad)=NaN;
-% (b) universal outlier detection (Westerweel & Scarano 2005), 3x3, thr 2, eps 0.1 px
+% ---- outlier detection: universal outlier detection (Westerweel & Scarano 2005), 3x3, thr 2, eps 0.1 px ----
 thr = 2; ep = 0.1; nb2 = 0;
 for k = 1:nt
   for comp = 1:2
@@ -48,7 +45,7 @@ for k = 1:nt
     for a=-1:1, for b=-1:1, if a==0&&b==0, continue; end; cc=cc+1; Nb(:,:,cc)=Fp((2:end-1)+a,(2:end-1)+b); end, end
     Fm = median(Nb,3,'omitnan'); rm = median(abs(Nb-Fm),3,'omitnan');
     nval = sum(~isnan(Nb),3);
-    r0 = abs(F-Fm)./(rm+ep); b0 = (r0>thr & nval>=3) | nval<2;
+    r0 = abs(F-Fm)./(rm+ep); b0 = r0>thr & nval>=3;     % tested only with >= 3 valid neighbours
     if comp==1, B = b0; else, B = B | b0; end
   end
   B = B & ~isnan(dx(:,:,k));
@@ -57,8 +54,8 @@ for k = 1:nt
 end
 dx(repmat(mask_cyl,1,1,nt)) = NaN; dy(repmat(mask_cyl,1,1,nt)) = NaN;
 valid = ~isnan(dx);
-fprintf('Vectors: %d total, NaN from processing %.1f%%, removed global/temporal %.2f%%, UOD %.2f%%, final valid %.1f%%\n', ...
-   numel(dx), 100*mean(nan0(:)), 100*nb1/numel(dx), 100*nb2/numel(dx), 100*mean(valid(:)));
+fprintf('Vectors: %d total, NaN from processing %.1f%%, removed by UOD %.2f%%, final valid %.1f%%\n', ...
+   numel(dx), 100*mean(nan0(:)), 100*nb2/numel(dx), 100*mean(valid(:)));
 % ---- velocities ----
 u = dx*mag/dt; v = dy*mag/dt;       % m/s
 vf = mean(valid,3);                  % valid fraction per point
@@ -87,6 +84,6 @@ hx = abs(X(1,2)-X(1,1))*D; hy = abs(Y(2,1)-Y(1,1))*D; sy = sign(Y(2,1)-Y(1,1));
 Wz = dVdx - dUdy;                                  % 1/s
 k2 = 0.5*(uu+vv);                                  % TKE, measured in-plane part (w' is not measured)
 save([res 'B_stats.mat'],'X','Y','U','V','uu','vv','uv','Wz','k2','vf','stat_ok','mask_cyl', ...
-     'Uinf','Utop','ReD','D','mag','dt','nu','rho','hx','hy','sy','nb1','nb2','nan0','-v7.3');
+     'Uinf','Utop','ReD','D','mag','dt','nu','rho','hx','hy','sy','nb2','nan0','-v7.3');
 save([res 'B_velocity.mat'],'X','Y','u','v','D','mag','dt','Uinf','-v7.3');
 fprintf('B1 saved. nt=%d grid=%dx%d hx=%.2f mm\n', nt, ny, nx, hx*1e3);
