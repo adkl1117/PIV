@@ -158,9 +158,9 @@
       <p class="en">Processing chain, mean field, Reynolds stresses and TKE: the figures the worksheet asks for. Folder <code>B_processing_mean_turbulence/</code>.</p>
       <ul>
         <li><b>B1</b> <span class="zh">位移转速度，三级坏矢量剔除，统计量</span><span class="en">displacement to velocity, three-stage outlier removal, statistics</span></li>
-        <li><b>B2</b> <span class="zh">中心线、L_r、尾迹剖面、收敛与 PDF</span><span class="en">centreline, L_r, wake profiles, convergence and PDFs</span></li>
-        <li><b>B3</b> <span class="zh">F01–F09、F14、V01</span><span class="en">figures F01–F09, F14, V01</span></li>
-        <li><b>B4</b> <span class="zh">L_r 的统计收敛</span><span class="en">statistical convergence of L_r</span></li>
+        <li><b>B2</b> <span class="zh">中心线、L_r、收敛与 PDF</span><span class="en">centreline, L_r, convergence and PDFs</span></li>
+        <li><b>B3</b> <span class="zh">F01–F05、F07–F09、F14</span><span class="en">figures F01–F05, F07–F09, F14</span></li>
+        <li><span class="zh">归档（archive/B）：F06、V01、B4 的 L_r 收敛</span><span class="en">archived (archive/B): F06, V01, B4 L_r convergence</span></li>
       </ul>
       <p class="zh"><b>使用：</b>矢量图、等值线图、线图都由 B3 生成；L_r 从后缘量起。</p>
       <p class="en"><b>Use:</b> B3 makes all vector, contour and line plots; L_r is measured from the rear surface.</p>
@@ -183,8 +183,8 @@
 
 <section id="flow">
   <h2><span class="zh">数据流</span><span class="en">Data flow</span></h2>
-  <p class="lead zh">箭头上是交接的 <code>.mat</code> 文件。运行顺序：A1 → B1 → A2 → B2 → C1 → C2 → C3 → A3 → A4 → A5 → B3 → B4 → C4（<code>run_all.m</code>）。</p>
-  <p class="lead en">Arrows carry the hand-off <code>.mat</code> files. Run order: A1 → B1 → A2 → B2 → C1 → C2 → C3 → A3 → A4 → A5 → B3 → B4 → C4 (<code>run_all.m</code>).</p>
+  <p class="lead zh">箭头上是交接的 <code>.mat</code> 文件。运行顺序：A1 → B1 → A2 → B2 → C1 → C2 → C3 → A3 → A4 → A5 → B3 → C4（<code>run_all.m</code>）。</p>
+  <p class="lead en">Arrows carry the hand-off <code>.mat</code> files. Run order: A1 → B1 → A2 → B2 → C1 → C2 → C3 → A3 → A4 → A5 → B3 → C4 (<code>run_all.m</code>).</p>
   <div class="flow">
 <svg viewBox="0 0 1000 452" width="100%" role="img" aria-labelledby="flowTitle" style="min-width:760px;font-family:inherit">
   <title id="flowTitle">Data flow between the modules / 模块间的数据流</title>
@@ -232,7 +232,7 @@
   <rect x="320" y="186" width="310" height="44" rx="22" fill="#fff" stroke="#c9ccd3"/>
   <text class="fn" x="338" y="213">A_inflow.mat: U0, u_b, Q, Re</text>
   <rect x="680" y="180" width="300" height="56" rx="8" fill="#f4f5f7" stroke="#d6d8dd"/>
-  <text class="t1" x="694" y="202">B2–B4, C2–C4, A3–A5</text>
+  <text class="t1" x="694" y="202">B2, B3, C2–C4, A3–A5</text>
   <text class="t2" x="694" y="222"><tspan class="zh">归一化与 Re · </tspan><tspan class="en"> normalisation and Re</tspan></text>
   <path class="ln" d="M270,208 L316,208" marker-end="url(#arr)"/><path class="ln" d="M630,208 L676,208" marker-end="url(#arr)"/>
 
@@ -243,7 +243,7 @@
   <rect x="320" y="258" width="310" height="44" rx="22" fill="#fff" stroke="#c9ccd3"/>
   <text class="fn" x="338" y="285">B_mean.mat: L_r, centreline</text>
   <rect x="680" y="252" width="300" height="56" rx="8" fill="#f4f5f7" stroke="#d6d8dd"/>
-  <text class="t1" x="694" y="274">B3, B4</text>
+  <text class="t1" x="694" y="274">B3</text>
   <text class="t2" x="694" y="294"><tspan class="zh">图与收敛 · </tspan><tspan class="en"> figures, convergence</tspan></text>
   <path class="ln" d="M270,280 L316,280" marker-end="url(#arr)"/><path class="ln" d="M630,280 L676,280" marker-end="url(#arr)"/>
 
@@ -254,7 +254,7 @@
   <rect x="320" y="330" width="310" height="44" rx="22" fill="#fff" stroke="#c9ccd3"/>
   <text class="fn" x="338" y="357">C_pod.mat: φ, amplitude, phase avg.</text>
   <rect x="680" y="324" width="300" height="56" rx="8" fill="#f4f5f7" stroke="#d6d8dd"/>
-  <text class="t1" x="694" y="346">C2–C4, A3–A5, B3</text>
+  <text class="t1" x="694" y="346">C2–C4, A3–A5</text>
   <text class="t2" x="694" y="366"><tspan class="zh">采样率、F09、三重分解 · </tspan><tspan class="en"> rate, F09, decomposition</tspan></text>
   <path class="ln" d="M270,352 L316,352" marker-end="url(#arr)"/><path class="ln" d="M630,352 L676,352" marker-end="url(#arr)"/>
 
@@ -275,9 +275,9 @@
     <thead><tr><th><span class="zh">文件</span><span class="en">File</span></th><th><span class="zh">产生</span><span class="en">From</span></th><th><span class="zh">使用</span><span class="en">Used by</span></th><th><span class="zh">关键内容</span><span class="en">Key content</span></th></tr></thead>
     <tbody>
       <tr><td><code>B/B_stats.mat</code>, <code>B/B_velocity.mat</code></td><td>B1</td><td><span class="zh">所有后续步骤</span><span class="en">all later steps</span></td><td><span class="zh">网格、时均、应力、有效率；4069 个速度场</span><span class="en">grid, means, stresses, valid fraction; 4069 velocity fields</span></td></tr>
-      <tr><td><code>A/A_inflow.mat</code></td><td>A2</td><td>B2–B4, C2–C4, A3–A5</td><td><span class="zh">U0、u_b、Q、Re、来流剖面</span><span class="en">U0, u_b, Q, Re, approach-flow profile</span></td></tr>
-      <tr><td><code>B/B_mean.mat</code></td><td>B2</td><td>B3, B4</td><td><span class="zh">L_r、中心线、收敛数据</span><span class="en">L_r, centreline, convergence data</span></td></tr>
-      <tr><td><code>C/C_pod.mat</code></td><td>C1</td><td>C2–C4, A3–A5, B3</td><td><span class="zh">POD 系数、相位、振幅、相位平均场</span><span class="en">POD coefficients, phase, amplitude, phase averages</span></td></tr>
+      <tr><td><code>A/A_inflow.mat</code></td><td>A2</td><td>B2, B3, C2–C4, A3–A5</td><td><span class="zh">U0、u_b、Q、Re、来流剖面</span><span class="en">U0, u_b, Q, Re, approach-flow profile</span></td></tr>
+      <tr><td><code>B/B_mean.mat</code></td><td>B2</td><td>B3</td><td><span class="zh">L_r、中心线、收敛数据</span><span class="en">L_r, centreline, convergence data</span></td></tr>
+      <tr><td><code>C/C_pod.mat</code></td><td>C1</td><td>C2–C4, A3–A5</td><td><span class="zh">POD 系数、相位、振幅、相位平均场</span><span class="en">POD coefficients, phase, amplitude, phase averages</span></td></tr>
       <tr><td><code>C/C_literature.mat</code></td><td>C3</td><td>A4, A5, C4</td><td><span class="zh">涡轨迹、波长、三重分解</span><span class="en">vortex tracks, wavelengths, triple decomposition</span></td></tr>
     </tbody>
   </table></div>
@@ -302,7 +302,7 @@ run_step('B_processing_mean_turbulence/B3_figures')  % one step; the steps it ne
 ├── common/          piv_cfg.m · piv_style.m · welch_psd.m · zero_cross.m
 ├── A_setup_flow_timing/           A1_calibration · A2_inflow_discharge · A3_dissipation_particles
 │                                  A4_sampling_rate · A5_fs_scenarios
-├── B_processing_mean_turbulence/  B1_process_vectors · B2_mean_field · B3_figures · B4_lr_convergence
+├── B_processing_mean_turbulence/  B1_process_vectors · B2_mean_field · B3_figures
 └── C_wake_dynamics_literature/    C1_pod_phase · C2_pod_phase_figures · C3_wake_dynamics
                                    C4_literature_figures · lit_tremblay</code></pre>
 </section>

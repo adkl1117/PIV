@@ -8,7 +8,7 @@
 % Reads   B/B_stats.mat, B/B_velocity.mat, B/B_mean.mat, A/A_inflow.mat (U0)
 % Writes  B/B_convergence.mat, B/N04_Lr_convergence.png
 clear; close all;
-addpath(fullfile(fileparts(mfilename('fullpath')),'..','common'));
+addpath(fullfile(fileparts(mfilename('fullpath')),'..','..','common'));
 c = piv_cfg(); out = c.B;
 S = load([c.B 'B_stats.mat'],'X','Y','U','stat_ok'); M = load([c.B 'B_mean.mat'],'Lr');
 I = load([c.A 'A_inflow.mat'],'U0'); U0 = I.U0;

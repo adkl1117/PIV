@@ -5,6 +5,7 @@
 % Member A  A_setup_flow_timing           calibration, inflow, Q, u_b, Re, particles, epsilon, sampling rate
 % Member B  B_processing_mean_turbulence  vector processing, mean field, Reynolds stresses, TKE
 % Member C  C_wake_dynamics_literature    POD, phase averaging, vortices, Tremblay (2001) comparison
+% archive/  scripts moved out of the report because of the time limit; not run here (see archive/README.md)
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here,'common'));
 steps = { ...
@@ -18,8 +19,7 @@ steps = { ...
   'A_setup_flow_timing/A3_dissipation_particles'       % needs: B1, A2, C1
   'A_setup_flow_timing/A4_sampling_rate'               % needs: B1, A2, C1, C3
   'A_setup_flow_timing/A5_fs_scenarios'                % needs: B1, A2, C1, C3
-  'B_processing_mean_turbulence/B3_figures'            % needs: B1, B2, A2, C1
-  'B_processing_mean_turbulence/B4_lr_convergence'     % needs: B1, B2, A2
+  'B_processing_mean_turbulence/B3_figures'            % needs: B1, B2, A2
   'C_wake_dynamics_literature/C4_literature_figures'   % needs: B1, C1, C3
   };
 t0 = tic;
