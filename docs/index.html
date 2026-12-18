@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cylinder-wake PIV · Code_ABC · 圆柱尾迹 PIV 后处理</title>
+<meta name="description" content="MATLAB post-processing of a PIV experiment on the wake of a circular cylinder, organised by team member A, B and C. 圆柱尾迹 PIV 后处理，按 A、B、C 三人分工组织。">
+<style>
+  :root{
+    --ink:#16181d; --ink2:#4a4f59; --mute:#7a808b; --line:#e3e5e9; --bg:#fbfbfa; --card:#ffffff;
+    --a:#2a78d6; --b:#1baf7a; --c:#eb6834; --code:#f3f4f6;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Helvetica,Arial,sans-serif}
+  a{color:var(--a)}
+  header{background:#0f1b2d;color:#fff;padding:56px 24px 40px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header .wrap{padding:0}
+  h1{font-size:clamp(26px,4vw,38px);line-height:1.25;margin:0 0 12px;font-weight:650}
+  header p{color:#c9d3e3;max-width:820px;margin:6px 0}
+  .bar{position:sticky;top:0;z-index:5;background:rgba(251,251,250,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .bar .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:10px 24px}
+  .bar nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+  .bar nav a{color:var(--ink2);text-decoration:none}
+  .bar nav a:hover{color:var(--a)}
+  .lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .lang button{border:0;background:#fff;padding:6px 12px;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer}
+  .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  section{padding:40px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:24px;margin:0 0 6px}
+  h3{font-size:18px;margin:26px 0 8px}
+  .lead{color:var(--ink2);margin:0 0 18px;max-width:860px}
+  table{width:100%;border-collapse:collapse;background:var(--card);font-size:14.5px}
+  th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+  th{font-weight:600;background:#f4f5f7;color:var(--ink2);font-size:13px}
+  td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  .tbl table{border:0}
+  .tbl tr:last-child td{border-bottom:0}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:13.5px}
+  code{background:var(--code);padding:1px 5px;border-radius:4px}
+  pre{background:#0f1b2d;color:#e6edf6;padding:16px 18px;border-radius:10px;overflow-x:auto;line-height:1.5}
+  pre code{background:none;padding:0}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;border-top:4px solid var(--a)}
+  .card.b{border-top-color:var(--b)} .card.c{border-top-color:var(--c)}
+  .card h3{margin-top:0}
+  .tag{display:inline-block;font-size:12px;font-weight:650;padding:2px 8px;border-radius:999px;color:#fff;background:var(--a);margin-right:6px;vertical-align:2px}
+  .tag.b{background:var(--b)} .tag.c{background:var(--c)}
+  .card ul{padding-left:18px;margin:8px 0}
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:12px}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  figure img{display:block;width:100%;height:auto;background:#fff}
+  figcaption{padding:10px 14px;font-size:14px;color:var(--ink2)}
+  .note{background:#fff8eb;border:1px solid #f1d9a8;border-radius:10px;padding:12px 16px;color:#5a4410;margin:16px 0}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
+  ul.tight li{margin:4px 0}
+  footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
+  /* language switch: body[data-lang] = both | zh | en */
+  body[data-lang="zh"] .en{display:none!important}
+  body[data-lang="en"] .zh{display:none!important}
+  body[data-lang="both"] p.en, body[data-lang="both"] li .en, body[data-lang="both"] td .en, body[data-lang="both"] figcaption .en{color:var(--mute)}
+  body[data-lang="both"] td span.en, body[data-lang="both"] figcaption span.en, body[data-lang="both"] li span.en, body[data-lang="both"] h3 span.en{display:block;font-size:.92em}
+  body[data-lang="both"] h2 span.en{font-weight:500;color:var(--mute);font-size:.8em;margin-left:8px}
+  body[data-lang="both"] th span.en{display:block;font-weight:500;color:var(--mute)}
+  body[data-lang="both"] .bar nav .en{display:none}
+  header span.en{color:#9fb0c8}
+  body[data-lang="both"] header h1 span.en{display:block;font-size:.62em;font-weight:500;margin-top:6px}
+</style>
+</head>
+<body data-lang="both">
+
+<header>
+  <div class="wrap">
+    <h1><span class="zh">圆柱尾迹 PIV 后处理：按 A / B / C 三人分工组织</span> <span class="en">Cylinder-wake PIV post-processing, organised by team member A / B / C</span></h1>
+    <p class="zh">MATLAB 代码完成课程 PIV 实验（明渠中圆柱尾迹，D = 32.15 mm，Re ≈ 1900）的全部后处理。三个模块对应报告中三名组员的部分，通过 <code>.mat</code> 文件交接数据。</p>
+    <p class="en">MATLAB code for the complete post-processing of a course PIV experiment (wake of a circular cylinder in an open channel, D = 32.15 mm, Re ≈ 1900). The three modules match the three team members' parts of the report and hand data to each other through <code>.mat</code> files.</p>
+    <p><a style="color:#9cc3ff" href="https://github.com/adkl1117/PIV/tree/main/Code_ABC">GitHub · Code_ABC</a> &nbsp;·&nbsp; <a style="color:#9cc3ff" href="https://github.com/adkl1117/PIV/blob/main/Code_ABC/README.md">README</a></p>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <nav>
+      <a href="#results"><span class="zh">关键结论</span><span class="en"> Results</span></a>
+      <a href="#modules"><span class="zh">模块</span><span class="en"> Modules</span></a>
+      <a href="#flow"><span class="zh">数据流</span><span class="en"> Data flow</span></a>
+      <a href="#run"><span class="zh">运行</span><span class="en"> Run</span></a>
+      <a href="#structure"><span class="zh">代码结构</span><span class="en"> Structure</span></a>
+      <a href="#figures"><span class="zh">图</span><span class="en"> Figures</span></a>
+      <a href="#limits"><span class="zh">限制</span><span class="en"> Limitations</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-set="both" aria-pressed="true">中 / EN</button>
+      <button data-set="zh" aria-pressed="false">中文</button>
+      <button data-set="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<section id="results">
+  <h2><span class="zh">关键结论</span><span class="en">Key results</span></h2>
+  <p class="lead zh">帧对之间的采样频率 f_s = 1 Hz 是组内估计，没有核实。由帧对间隔推算的量（脱涡频率、周期、涡的对流速度，以及由脱涡频率算出的 Strouhal 数）都依赖这个假设；速度只用帧对内已知的 Δt = 3000 µs，不受影响。</p>
+  <p class="lead en">The rate between image pairs, f_s = 1 Hz, is the group's estimate and has not been verified. Quantities derived from the time between pairs (shedding frequency, period, vortex convection speed, and the Strouhal number computed from the shedding frequency) depend on it; velocities use only the known pulse separation within a pair, Δt = 3000 µs, and are not affected.</p>
+  <div class="tbl"><table>
+    <thead><tr><th><span class="zh">量</span><span class="en">Quantity</span></th><th><span class="zh">值</span><span class="en">Value</span></th><th><span class="zh">模块</span><span class="en">Module</span></th></tr></thead>
+    <tbody>
+      <tr><td><span class="zh">流量</span><span class="en">Discharge Q</span></td><td class="num">0.384 l/s (95 %: 0.364–0.402)</td><td>A2</td></tr>
+      <tr><td><span class="zh">断面平均流速 u_b / 圆柱高度来流 U0</span><span class="en">Bulk velocity u_b / approach velocity at cylinder height U0</span></td><td class="num">0.0542 / 0.0641 m/s</td><td>A2</td></tr>
+      <tr><td><span class="zh">雷诺数 Re_D = u_b D/ν</span><span class="en">Reynolds number Re_D = u_b D/ν</span></td><td class="num">≈ 1900 <span class="zh">（阻塞修正约 2600）</span><span class="en">(≈ 2600 blockage-corrected)</span></td><td>A2</td></tr>
+      <tr><td><span class="zh">放大率（标定图亮环）</span><span class="en">Magnification (illuminated rim)</span></td><td class="num">0.0853 mm/px</td><td>A1</td></tr>
+      <tr><td><span class="zh">回流区长度（从后缘）</span><span class="en">Recirculation length (from the rear surface)</span></td><td class="num">L_r = 1.39 D <span class="zh">（文献实验 1.4 ± 0.1 D）</span><span class="en">(reference experiments 1.4 ± 0.1 D)</span></td><td>B2</td></tr>
+      <tr><td><span class="zh">有效矢量比例</span><span class="en">Valid vectors</span></td><td class="num">69.7 %</td><td>B1</td></tr>
+      <tr><td><span class="zh">POD 模态 1 + 2 能量</span><span class="en">Energy of POD modes 1 + 2</span></td><td class="num">39.7 %</td><td>C1</td></tr>
+      <tr><td><span class="zh">中心线上的相干占比（x/D = 1.5 / 2 / 2.5，振幅 &gt; 0.5 的帧）：平面 TKE / u′u′ / v′v′</span><span class="en">Coherent share on the axis (x/D = 1.5 / 2 / 2.5, fields with amplitude &gt; 0.5): in-plane TKE / u′u′ / v′v′</span></td><td class="num">42–54 % / 14–18 % / 55–68 %</td><td>C3</td></tr>
+      <tr><td><span class="zh">条件 L_r（弱 / 中 / 强脱落）</span><span class="en">Conditional L_r (weak / medium / strong shedding)</span></td><td class="num">1.62 / 1.41 / 1.20 D</td><td>C3</td></tr>
+      <tr><td><span class="zh">相邻样本相位步长</span><span class="en">Phase step per sample</span></td><td class="num">−172.1°, f/f_s = n + 0.478</td><td>A4</td></tr>
+      <tr><td><span class="zh">Strouhal 数（f_s = 1 Hz，n = 0，阻塞修正速度）</span><span class="en">Strouhal number (f_s = 1 Hz, n = 0, blockage-corrected velocity)</span></td><td class="num">0.206</td><td>A4</td></tr>
+      <tr><td><span class="zh">有效单步中像 1 Hz / 2 Hz 的比例</span><span class="en">Valid single steps that look like 1 Hz / 2 Hz</span></td><td class="num">79.3 % / 3.6 %</td><td>A5</td></tr>
+      <tr><td><span class="zh">耗散率：工作表 u_b³/D / 数据估计</span><span class="en">Dissipation: worksheet u_b³/D / data-based</span></td><td class="num">4.95e-3 / 1.4e-4 – 8.5e-4 m²/s³</td><td>A3</td></tr>
+      <tr><td><span class="zh">粒子 Stokes 数</span><span class="en">Particle Stokes number</span></td><td class="num">0.011 <span class="zh">（工作表 ε）</span><span class="en">(worksheet ε)</span> / 0.002–0.005</td><td>A3</td></tr>
+    </tbody>
+  </table></div>
+  <h3><span class="zh">结论</span><span class="en">Conclusions</span></h3>
+  <ul class="tight">
+    <li><span class="zh">粒子能跟随流动：两种 ε 下 Stokes 数都远小于 0.1，沉降速度约为 u_b 的 5 × 10⁻⁴。</span><span class="en">The particles follow the flow: the Stokes number is far below 0.1 for either ε, and the settling velocity is about 5 × 10⁻⁴ u_b.</span></li>
+    <li><span class="zh">回流区长度与文献实验一致，但 Re、阻塞和展长不同，所以只说明量级合理。</span><span class="en">The recirculation length agrees with the reference experiments; since Re, blockage and span differ, this shows only that the magnitude is plausible.</span></li>
+    <li><span class="zh">尾迹由卡门涡街主导。中心线 x/D = 2–2.5 处约一半的平面 TKE 来自相干脱涡，主要在横向 v′v′（约 2/3），流向 u′u′ 只有约 15 %；所以 v′v′ 图主要反映涡街，不能当作随机湍流解释。</span><span class="en">The wake is dominated by the Kármán vortex street. At x/D = 2–2.5 on the axis about half of the in-plane TKE is coherent shedding, mostly in the transverse v′v′ (about 2/3), while only about 15 % of u′u′ is coherent; the v′v′ map therefore shows mainly the vortex street, not random turbulence.</span></li>
+    <li><span class="zh">数据不是时间解析的。速度只由帧对内的 Δt = 3000 µs 决定，与帧对之间的采样率 f_s 无关。f_s = 1 Hz 时 St = 0.206；2 Hz 会给出 St ≈ 0.41，远超出圆柱尾迹的常见范围 0.18–0.24。这是与文献比较得出的判断，不是数据本身的证明。</span><span class="en">The data are not time-resolved. Velocities depend only on the pulse separation within a pair, Δt = 3000 µs, not on the rate f_s between pairs. f_s = 1 Hz gives St = 0.206; 2 Hz would give St ≈ 0.41, far outside the usual range 0.18–0.24 for a cylinder wake. This judgement rests on the literature, not on proof from the data.</span></li>
+  </ul>
+</section>
+
+<section id="modules">
+  <h2><span class="zh">三个模块</span><span class="en">The three modules</span></h2>
+  <p class="lead zh">每个模块对应一名组员在报告中的部分。坐标原点在圆柱中心，长度用 D 归一化。</p>
+  <p class="lead en">Each module matches one team member's part of the report. Origin at the cylinder centre, lengths in D.</p>
+  <div class="cards">
+    <div class="card">
+      <h3><span class="tag">A</span><span class="zh">实验参数</span><span class="en">Experimental parameters</span></h3>
+      <p class="zh">PIV 原理、装置与两张参数表、测量与标定、采样率与 Strouhal 数。文件夹 <code>A_setup_flow_timing/</code>。</p>
+      <p class="en">PIV principle, setup and both parameter tables, measurement and calibration, sampling rate and Strouhal number. Folder <code>A_setup_flow_timing/</code>.</p>
+      <ul>
+        <li><b>A1</b> <span class="zh">标定：亮环圆拟合，无粒子圆盘法对照</span><span class="en">calibration: rim circle fit, particle-free disc as a cross-check</span></li>
+        <li><b>A2</b> <span class="zh">空水槽来流、Q 的 Monte Carlo、u_b、Re、Fr、阻塞比</span><span class="en">empty-flume inflow, Monte Carlo discharge, u_b, Re, Fr, blockage</span></li>
+        <li><b>A3</b> <span class="zh">ε 的多种估计、Kolmogorov 尺度、粒子表</span><span class="en">several ε estimates, Kolmogorov scales, particle table</span></li>
+        <li><b>A4</b> <span class="zh">频谱、相位步长、混叠符号、St</span><span class="en">spectra, phase step, alias sign, St</span></li>
+        <li><b>A5</b> <span class="zh">1 Hz 与 2 Hz 对比，全程采样率检验</span><span class="en">1 Hz vs 2 Hz, consistency of the rate through the record</span></li>
+      </ul>
+      <p class="zh"><b>使用：</b>参数表数值取自 A2、A3 的输出；由帧对间隔推算的量（脱涡频率、周期、对流速度、St）都注明 f_s 为假设，速度不受影响。</p>
+      <p class="en"><b>Use:</b> take the table values from the output of A2 and A3; mark f_s as an assumption for every quantity derived from the time between pairs (shedding frequency, period, convection speed, St); velocities are not affected.</p>
+    </div>
+    <div class="card b">
+      <h3><span class="tag b">B</span><span class="zh">数据处理与时均场</span><span class="en">Processing and mean field</span></h3>
+      <p class="zh">数据处理链、时均场、雷诺应力与 TKE，即工作表明确要求的图。文件夹 <code>B_processing_mean_turbulence/</code>。</p>
+      <p class="en">Processing chain, mean field, Reynolds stresses and TKE: the figures the worksheet asks for. Folder <code>B_processing_mean_turbulence/</code>.</p>
+      <ul>
+        <li><b>B1</b> <span class="zh">位移转速度，三级坏矢量剔除，统计量</span><span class="en">displacement to velocity, three-stage outlier removal, statistics</span></li>
+        <li><b>B2</b> <span class="zh">中心线、L_r、尾迹剖面、收敛与 PDF</span><span class="en">centreline, L_r, wake profiles, convergence and PDFs</span></li>
+        <li><b>B3</b> <span class="zh">F01–F09、F14、V01</span><span class="en">figures F01–F09, F14, V01</span></li>
+        <li><b>B4</b> <span class="zh">L_r 的统计收敛</span><span class="en">statistical convergence of L_r</span></li>
+      </ul>
+      <p class="zh"><b>使用：</b>矢量图、等值线图、线图都由 B3 生成；L_r 从后缘量起。</p>
+      <p class="en"><b>Use:</b> B3 makes all vector, contour and line plots; L_r is measured from the rear surface.</p>
+    </div>
+    <div class="card c">
+      <h3><span class="tag c">C</span><span class="zh">非定常尾迹与文献</span><span class="en">Unsteady wake and literature</span></h3>
+      <p class="zh">POD、相位平均、涡追踪、与 Tremblay（2001）对比、误差汇总与结论。文件夹 <code>C_wake_dynamics_literature/</code>。</p>
+      <p class="en">POD, phase averaging, vortex tracking, comparison with Tremblay (2001), error summary and conclusions. Folder <code>C_wake_dynamics_literature/</code>.</p>
+      <ul>
+        <li><b>C1</b> <span class="zh">快照 POD、相位、12 区间相位平均</span><span class="en">snapshot POD, phase, 12-bin phase average</span></li>
+        <li><b>C2</b> <span class="zh">F10–F12、动画、完整脱涡周期</span><span class="en">F10–F12, animation, full shedding cycle</span></li>
+        <li><b>C3</b> <span class="zh">三重分解、涡追踪、间歇性、文献对比数据</span><span class="en">triple decomposition, vortex tracking, intermittency, literature data</span></li>
+        <li><b>C4</b> <span class="zh">L01–L03、N01–N03、N05、N06</span><span class="en">figures L01–L03, N01–N03, N05, N06</span></li>
+      </ul>
+      <p class="zh"><b>使用：</b>文献对比只在展向中线截面成立；L&amp;S 数据画在 DNS 的 x/D 站位上，不是等 x′/L_r。</p>
+      <p class="en"><b>Use:</b> the comparison holds for the mid-span plane only; L&amp;S data are at the DNS stations x/D, not at equal x′/L_r.</p>
+    </div>
+  </div>
+</section>
+
+<section id="flow">
+  <h2><span class="zh">数据流</span><span class="en">Data flow</span></h2>
+  <p class="lead zh">箭头上是交接的 <code>.mat</code> 文件。运行顺序：A1 → B1 → A2 → B2 → C1 → C2 → C3 → A3 → A4 → A5 → B3 → B4 → C4（<code>run_all.m</code>）。</p>
+  <p class="lead en">Arrows carry the hand-off <code>.mat</code> files. Run order: A1 → B1 → A2 → B2 → C1 → C2 → C3 → A3 → A4 → A5 → B3 → B4 → C4 (<code>run_all.m</code>).</p>
+  <div class="flow">
+<svg viewBox="0 0 1000 452" width="100%" role="img" aria-labelledby="flowTitle" style="min-width:760px;font-family:inherit">
+  <title id="flowTitle">Data flow between the modules / 模块间的数据流</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a808b"/></marker>
+    <style>
+      .hd{font-size:13px;fill:#7a808b;font-weight:600}
+      .t1{font-size:14px;fill:#16181d;font-weight:600}
+      .t2{font-size:12.5px;fill:#4a4f59}
+      .fn{font-size:13px;fill:#16181d;font-family:ui-monospace,Consolas,monospace}
+      .ln{stroke:#7a808b;stroke-width:1.4;fill:none}
+    </style>
+  </defs>
+  <text class="hd" x="20" y="22"><tspan class="zh">产生数据的步骤</tspan><tspan class="en"> producer</tspan></text>
+  <text class="hd" x="320" y="22"><tspan class="zh">交接文件</tspan><tspan class="en"> hand-off file</tspan></text>
+  <text class="hd" x="680" y="22"><tspan class="zh">使用它的步骤</tspan><tspan class="en"> used by</tspan></text>
+
+  <!-- row 0: A1 -> piv_cfg -> B1 -->
+  <rect x="20" y="36" width="250" height="56" rx="8" fill="#e3eefb" stroke="#2a78d6"/>
+  <text class="t1" x="34" y="58">A1 <tspan class="zh">标定</tspan><tspan class="en"> calibration</tspan></text>
+  <text class="t2" x="34" y="78"><tspan class="zh">只核对，不写入 · </tspan><tspan class="en"> checks only</tspan></text>
+  <rect x="320" y="42" width="310" height="44" rx="22" fill="#fff" stroke="#c9ccd3"/>
+  <text class="fn" x="338" y="69">common/piv_cfg.m: M, D, b, f_s</text>
+  <rect x="680" y="36" width="300" height="56" rx="8" fill="#f4f5f7" stroke="#d6d8dd"/>
+  <text class="t1" x="694" y="58"><tspan class="zh">所有脚本</tspan><tspan class="en"> every script</tspan></text>
+  <text class="t2" x="694" y="78"><tspan class="zh">常数只在这里改 · </tspan><tspan class="en"> change constants here only</tspan></text>
+  <path class="ln" d="M270,64 L316,64" marker-end="url(#arr)" stroke-dasharray="4 3"/>
+  <path class="ln" d="M630,64 L676,64" marker-end="url(#arr)"/>
+
+  <!-- row 1: B1 -->
+  <rect x="20" y="108" width="250" height="56" rx="8" fill="#e1f5ec" stroke="#1baf7a"/>
+  <text class="t1" x="34" y="130">B1 <tspan class="zh">矢量与统计</tspan><tspan class="en"> vectors, statistics</tspan></text>
+  <text class="t2" x="34" y="150"><tspan class="zh">读课程数据 · </tspan><tspan class="en"> reads course data</tspan></text>
+  <rect x="320" y="114" width="310" height="44" rx="22" fill="#fff" stroke="#c9ccd3"/>
+  <text class="fn" x="338" y="141">B_stats.mat, B_velocity.mat</text>
+  <rect x="680" y="108" width="300" height="56" rx="8" fill="#f4f5f7" stroke="#d6d8dd"/>
+  <text class="t1" x="694" y="130"><tspan class="zh">所有后续步骤</tspan><tspan class="en"> all later steps</tspan></text>
+  <text class="t2" x="694" y="150"><tspan class="zh">网格、统计、4069 场 · </tspan><tspan class="en">grid, stats, fields</tspan></text>
+  <path class="ln" d="M270,136 L316,136" marker-end="url(#arr)"/><path class="ln" d="M630,136 L676,136" marker-end="url(#arr)"/>
+
+  <!-- row 2: A2 -->
+  <rect x="20" y="180" width="250" height="56" rx="8" fill="#e3eefb" stroke="#2a78d6"/>
+  <text class="t1" x="34" y="202">A2 <tspan class="zh">来流、Q、u_b</tspan><tspan class="en"> inflow, Q, u_b</tspan></text>
+  <text class="t2" x="34" y="222"><tspan class="zh">需要 B1 · </tspan><tspan class="en"> needs B1</tspan></text>
+  <rect x="320" y="186" width="310" height="44" rx="22" fill="#fff" stroke="#c9ccd3"/>
+  <text class="fn" x="338" y="213">A_inflow.mat: U0, u_b, Q, Re</text>
+  <rect x="680" y="180" width="300" height="56" rx="8" fill="#f4f5f7" stroke="#d6d8dd"/>
+  <text class="t1" x="694" y="202">B2–B4, C2, C3, A3–A5</text>
+  <text class="t2" x="694" y="222"><tspan class="zh">归一化与 Re · </tspan><tspan class="en"> normalisation and Re</tspan></text>
+  <path class="ln" d="M270,208 L316,208" marker-end="url(#arr)"/><path class="ln" d="M630,208 L676,208" marker-end="url(#arr)"/>
+
+  <!-- row 3: B2 -->
+  <rect x="20" y="252" width="250" height="56" rx="8" fill="#e1f5ec" stroke="#1baf7a"/>
+  <text class="t1" x="34" y="274">B2 <tspan class="zh">时均场</tspan><tspan class="en"> mean field</tspan></text>
+  <text class="t2" x="34" y="294"><tspan class="zh">需要 B1、A2 · </tspan><tspan class="en"> needs B1, A2</tspan></text>
+  <rect x="320" y="258" width="310" height="44" rx="22" fill="#fff" stroke="#c9ccd3"/>
+  <text class="fn" x="338" y="285">B_mean.mat: L_r, centreline</text>
+  <rect x="680" y="252" width="300" height="56" rx="8" fill="#f4f5f7" stroke="#d6d8dd"/>
+  <text class="t1" x="694" y="274">B3, B4</text>
+  <text class="t2" x="694" y="294"><tspan class="zh">图与收敛 · </tspan><tspan class="en"> figures, convergence</tspan></text>
+  <path class="ln" d="M270,280 L316,280" marker-end="url(#arr)"/><path class="ln" d="M630,280 L676,280" marker-end="url(#arr)"/>
+
+  <!-- row 4: C1 -->
+  <rect x="20" y="324" width="250" height="56" rx="8" fill="#fde9df" stroke="#eb6834"/>
+  <text class="t1" x="34" y="346">C1 <tspan class="zh">POD 与相位</tspan><tspan class="en"> POD, phase</tspan></text>
+  <text class="t2" x="34" y="366"><tspan class="zh">需要 B1 · </tspan><tspan class="en"> needs B1</tspan></text>
+  <rect x="320" y="330" width="310" height="44" rx="22" fill="#fff" stroke="#c9ccd3"/>
+  <text class="fn" x="338" y="357">C_pod.mat: φ, amplitude, phase avg.</text>
+  <rect x="680" y="324" width="300" height="56" rx="8" fill="#f4f5f7" stroke="#d6d8dd"/>
+  <text class="t1" x="694" y="346">C2–C4, A3–A5, B3</text>
+  <text class="t2" x="694" y="366"><tspan class="zh">采样率、F09、三重分解 · </tspan><tspan class="en"> rate, F09, decomposition</tspan></text>
+  <path class="ln" d="M270,352 L316,352" marker-end="url(#arr)"/><path class="ln" d="M630,352 L676,352" marker-end="url(#arr)"/>
+
+  <!-- row 5: C3 -->
+  <rect x="20" y="396" width="250" height="56" rx="8" fill="#fde9df" stroke="#eb6834"/>
+  <text class="t1" x="34" y="418">C3 <tspan class="zh">尾迹动力学</tspan><tspan class="en"> wake dynamics</tspan></text>
+  <text class="t2" x="34" y="438"><tspan class="zh">需要 B1、A2、C1 · </tspan><tspan class="en"> needs B1, A2, C1</tspan></text>
+  <rect x="320" y="402" width="310" height="44" rx="22" fill="#fff" stroke="#c9ccd3"/>
+  <text class="fn" x="338" y="429">C_literature.mat: vortex tracks</text>
+  <rect x="680" y="396" width="300" height="56" rx="8" fill="#f4f5f7" stroke="#d6d8dd"/>
+  <text class="t1" x="694" y="418">A4, A5, C4</text>
+  <text class="t2" x="694" y="438"><tspan class="zh">混叠符号、对流速度 · </tspan><tspan class="en"> alias sign, convection speed</tspan></text>
+  <path class="ln" d="M270,424 L316,424" marker-end="url(#arr)"/><path class="ln" d="M630,424 L676,424" marker-end="url(#arr)"/>
+</svg>
+  </div>
+  <h3><span class="zh">交接文件</span><span class="en">Hand-off files</span></h3>
+  <div class="tbl"><table>
+    <thead><tr><th><span class="zh">文件</span><span class="en">File</span></th><th><span class="zh">产生</span><span class="en">From</span></th><th><span class="zh">使用</span><span class="en">Used by</span></th><th><span class="zh">关键内容</span><span class="en">Key content</span></th></tr></thead>
+    <tbody>
+      <tr><td><code>B/B_stats.mat</code>, <code>B/B_velocity.mat</code></td><td>B1</td><td><span class="zh">所有后续步骤</span><span class="en">all later steps</span></td><td><span class="zh">网格、时均、应力、有效率；4069 个速度场</span><span class="en">grid, means, stresses, valid fraction; 4069 velocity fields</span></td></tr>
+      <tr><td><code>A/A_inflow.mat</code></td><td>A2</td><td>B2–B4, C2, C3, A3–A5</td><td><span class="zh">U0、u_b、Q、Re、来流剖面</span><span class="en">U0, u_b, Q, Re, approach-flow profile</span></td></tr>
+      <tr><td><code>B/B_mean.mat</code></td><td>B2</td><td>B3, B4</td><td><span class="zh">L_r、中心线、收敛数据</span><span class="en">L_r, centreline, convergence data</span></td></tr>
+      <tr><td><code>C/C_pod.mat</code></td><td>C1</td><td>C2–C4, A3–A5, B3</td><td><span class="zh">POD 系数、相位、振幅、相位平均场</span><span class="en">POD coefficients, phase, amplitude, phase averages</span></td></tr>
+      <tr><td><code>C/C_literature.mat</code></td><td>C3</td><td>A4, A5, C4</td><td><span class="zh">涡轨迹、波长、三重分解</span><span class="en">vortex tracks, wavelengths, triple decomposition</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="run">
+  <h2><span class="zh">运行</span><span class="en">How to run</span></h2>
+  <p class="zh">需要 MATLAB R2020a 或更新版本（在 R2025b 上测试）、Image Processing Toolbox、Statistics and Machine Learning Toolbox，约 4 GB 内存。课程数据不在仓库里：默认放在 <code>data/FM-Lab-WS2627-Group1/</code>（含 <code>Data/</code>、<code>Samples/</code>、<code>Calibration/</code>），或用环境变量 <code>PIV_DATA</code> 指定。结果写到 <code>Results_ABC/A</code>、<code>/B</code>、<code>/C</code>。</p>
+  <p class="en">Requires MATLAB R2020a or newer (tested on R2025b), the Image Processing Toolbox, the Statistics and Machine Learning Toolbox and about 4 GB of memory. The course data are not in the repository: by default they go in <code>data/FM-Lab-WS2627-Group1/</code> (with <code>Data/</code>, <code>Samples/</code>, <code>Calibration/</code>), or set <code>PIV_DATA</code>. Results go to <code>Results_ABC/A</code>, <code>/B</code>, <code>/C</code>.</p>
+<pre><code>cd Code_ABC
+setenv('PIV_DATA', 'path/to/FM-Lab-WS2627-Group1')   % optional
+run_all                                              % whole pipeline, about 2.5 min
+run_step('B_processing_mean_turbulence/B3_figures')  % one step; the steps it needs must have run</code></pre>
+  <p class="zh">常数（标定、槽宽 0.060 m、水深 0.118 m、f_s = 1 Hz 等）只在 <code>common/piv_cfg.m</code> 里改。</p>
+  <p class="en">Constants (calibration, width 0.060 m, depth 0.118 m, f_s = 1 Hz, …) are changed only in <code>common/piv_cfg.m</code>.</p>
+</section>
+
+<section id="structure">
+  <h2><span class="zh">代码结构</span><span class="en">Code structure</span></h2>
+<pre><code>Code_ABC/
+├── run_all.m, run_step.m
+├── common/          piv_cfg.m · piv_style.m · welch_psd.m · zero_cross.m
+├── A_setup_flow_timing/           A1_calibration · A2_inflow_discharge · A3_dissipation_particles
+│                                  A4_sampling_rate · A5_fs_scenarios
+├── B_processing_mean_turbulence/  B1_process_vectors · B2_mean_field · B3_figures · B4_lr_convergence
+└── C_wake_dynamics_literature/    C1_pod_phase · C2_pod_phase_figures · C3_wake_dynamics
+                                   C4_literature_figures · lit_tremblay</code></pre>
+</section>
+
+<section id="figures">
+  <h2><span class="zh">主要图</span><span class="en">Main figures</span></h2>
+  <p class="lead zh">图中速度目前用 U0 归一化（见“已知限制”）。</p>
+  <p class="lead en">Velocities in the figures are currently normalised with U0 (see limitations).</p>
+  <h3><span class="tag">A</span><span class="zh">实验参数</span><span class="en">Experimental parameters</span></h3>
+  <div class="figs">
+    <figure><img src="img/abc/F17_discharge.png" alt="F17 discharge" loading="lazy"><figcaption><span class="zh">F17 流量：剖面构造、Monte Carlo 分布、敏感性</span><span class="en">F17 discharge: profile construction, Monte Carlo distribution, sensitivity</span></figcaption></figure>
+    <figure><img src="img/abc/F18_timing_check.png" alt="F18 timing check" loading="lazy"><figcaption><span class="zh">F18 f_s = 1 Hz 假设下的频谱与 Strouhal 数</span><span class="en">F18 spectrum and Strouhal number for the assumed f_s = 1 Hz</span></figcaption></figure>
+    <figure><img src="img/abc/N07_fs_sensitivity.png" alt="N07 frame-rate sensitivity" loading="lazy"><figcaption><span class="zh">N07 St 和对流速度随 f_s 的变化</span><span class="en">N07 St and convection speed versus f_s</span></figcaption></figure>
+  </div>
+  <h3><span class="tag b">B</span><span class="zh">时均场与湍流统计</span><span class="en">Mean field and turbulence statistics</span></h3>
+  <div class="figs">
+    <figure><img src="img/abc/F02_mean_streamlines.png" alt="F02 mean streamlines" loading="lazy"><figcaption><span class="zh">F02 时均速度与流线，L_r = 1.39 D</span><span class="en">F02 mean velocity and streamlines, L_r = 1.39 D</span></figcaption></figure>
+    <figure><img src="img/abc/F05_reynolds_stresses.png" alt="F05 Reynolds stresses" loading="lazy"><figcaption><span class="zh">F05 雷诺应力与实测平面 TKE</span><span class="en">F05 Reynolds stresses and measured in-plane TKE</span></figcaption></figure>
+    <figure><img src="img/abc/F07_centreline.png" alt="F07 centreline" loading="lazy"><figcaption><span class="zh">F07 中心线速度与脉动强度</span><span class="en">F07 centreline velocity and fluctuation intensity</span></figcaption></figure>
+  </div>
+  <h3><span class="tag c">C</span><span class="zh">非定常尾迹与文献</span><span class="en">Unsteady wake and literature</span></h3>
+  <div class="figs">
+    <figure><img src="img/F12b_phase_animation.gif" alt="F12b phase-averaged vorticity" loading="lazy"><figcaption><span class="zh">F12b 相位平均涡量（时间方向为 φ 递减）</span><span class="en">F12b phase-averaged vorticity (time runs with decreasing φ)</span></figcaption></figure>
+    <figure><img src="img/N01_triple_decomposition.png" alt="N01 triple decomposition" loading="lazy"><figcaption><span class="zh">N01 三重分解：相干与随机部分</span><span class="en">N01 triple decomposition: coherent and stochastic parts</span></figcaption></figure>
+    <figure><img src="img/abc/L01_centreline_vs_lit.png" alt="L01 centreline vs literature" loading="lazy"><figcaption><span class="zh">L01 中心线与 Tremblay（2001）对比</span><span class="en">L01 centreline compared with Tremblay (2001)</span></figcaption></figure>
+  </div>
+</section>
+
+<section id="limits">
+  <h2><span class="zh">已知限制</span><span class="en">Known limitations</span></h2>
+  <ul class="tight">
+    <li><span class="zh"><b>归一化：</b>图用 U0 归一化，工作表要求 u_b。改用 u_b 时速度乘 1.183，应力和 TKE 乘 1.40。</span><span class="en"><b>Normalisation:</b> figures use U0, the worksheet asks for u_b; multiply velocities by 1.183 and stresses/TKE by 1.40.</span></li>
+    <li><span class="zh"><b>采样率：</b>f_s（帧对之间）未核实；记录可能分几段，中断会影响跨段的相位步长、频谱和自相关，不影响时均和 rms。帧对内的 Δt = 3000 µs 是确定的。</span><span class="en"><b>Frame rate:</b> f_s (between pairs) is unverified; breaks in the record would affect the phase steps across them, the spectra and the autocorrelations, not means and rms. The pulse separation Δt = 3000 µs within a pair is known.</span></li>
+    <li><span class="zh"><b>Peak locking：</b>位移 PDF 在整像素处有尖峰，rms 有偏差，均值基本不受影响。</span><span class="en"><b>Peak locking:</b> displacement PDFs peak at integer pixels; rms values are biased, means hardly.</span></li>
+    <li><span class="zh"><b>缺失矢量：</b>有效率随相位变化：上剪切层 0.52–0.66，下剪切层 0.58–0.72，中心线 x/D ≈ 2 处 0.62–0.73；相位平均和 rms 可能偏低。</span><span class="en"><b>Dropout:</b> the valid fraction varies with phase: 0.52–0.66 in the upper shear layer, 0.58–0.72 in the lower, 0.62–0.73 on the axis at x/D ≈ 2; phase averages and rms may be biased low.</span></li>
+    <li><span class="zh"><b>其他：</b>相位时间方向在 F12 和 A5 中固定；B4 第二种 L_r 估计用固定门槛 x/D = 1.27；流量 Monte Carlo 的列抽样是简化处理；直接梯度法 ε 在各向同性下给 14ν⟨u_x²⟩（标准值 15）；文献曲线目测数字化约 ±0.02。</span><span class="en"><b>Other:</b> the time direction of the phase is fixed in F12 and A5; B4's second L_r estimator uses a fixed gate x/D = 1.27; the discharge Monte Carlo uses a simplified column resampling; the direct-gradient ε gives 14ν⟨u_x²⟩ under isotropy (15 is standard); reference curves digitised by eye (±0.02).</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="zh">版本说明</span><span class="en">Change log</span></h2>
+  <p class="zh">由原流程 <code>src/</code>（s1–s12）及两份审稿复核脚本按分工重排；重排后、修正前全部数组与原结果逐元素相同。之后按两轮外部代码审核修正了步长比例的分母、A4 的频率取值与 F18、F02 的 Re、F05 的 TKE、L02/L03 的标注和 B4 的门槛说明。详见 <a href="https://github.com/adkl1117/PIV/blob/main/Code_ABC/README.md">README</a>。</p>
+  <p class="en">Reorganised from the original scripts in <code>src/</code> (s1–s12) and two review scripts; right after the reorganisation, before the fixes, every array matched the original results exactly. Two rounds of external code review then led to fixes of the step-fraction denominator, A4's frequency and F18, the Re in F02, the TKE in F05, the L02/L03 labels and the B4 gate. See the <a href="https://github.com/adkl1117/PIV/blob/main/Code_ABC/README.md">README</a>.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="zh">参考：F. Tremblay (2001), TU München 博士论文；J. Westerweel, F. Scarano (2005), Exp. Fluids 39。</span>
+    <span class="en">References: F. Tremblay (2001), doctoral thesis, TU München; J. Westerweel, F. Scarano (2005), Exp. Fluids 39.</span>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var btns = document.querySelectorAll('.lang button');
+    function set(l){
+      document.body.setAttribute('data-lang', l);
+      document.documentElement.lang = l === 'en' ? 'en' : 'zh-CN';
+      btns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.set === l)); });
+      try { localStorage.setItem('piv-lang', l); } catch(e) {}
+    }
+    btns.forEach(function(b){ b.addEventListener('click', function(){ set(b.dataset.set); }); });
+    var saved = null; try { saved = localStorage.getItem('piv-lang'); } catch(e) {}
+    if (saved) set(saved);
+  })();
+</script>
+</body>
+</html>

@@ -11,6 +11,10 @@ MATLAB-Code für die vollständige Auswertung einer ebenen PIV-Messung im Nachla
   <img src="docs/img/N01_triple_decomposition.png" width="49%" alt="triple decomposition">
 </p>
 
+> **Code_ABC（按组员分工的版本）· Code_ABC (version organised by team member)**
+> 同一套分析按三人报告分工重排为 A / B / C 三个模块，附使用说明、数据流和关键结论：[`Code_ABC/README.md`](Code_ABC/README.md)，网页版见 [GitHub Pages](https://adkl1117.github.io/PIV/)。下文介绍的是原来的 `src/` 流程。
+> The same analysis reorganised into three modules A / B / C that follow the team's report split, with usage notes, data flow and key results: [`Code_ABC/README.md`](Code_ABC/README.md); web version on [GitHub Pages](https://adkl1117.github.io/PIV/). The text below describes the original `src/` pipeline.
+
 **Contents · 目录 · Inhalt**
 [中文说明](#中文说明) · [English](#english) · [Deutsch](#deutsch) · [Repository layout · 仓库结构 · Aufbau](#repository-layout--仓库结构--aufbau)
 
